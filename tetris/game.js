@@ -89,6 +89,12 @@ function lock() {
   spawn();
 }
 
+function addScore(n) {
+  score += n;
+  scoreEl.textContent = String(score);
+  if (score > best) { best = score; saveBest(BEST_KEY, best); bestEl.textContent = String(best); }
+}
+
 function tickInterval() { return Math.max(150, 800 - Math.floor(lines / 10) * 75); }
 function restartTimer() {
   clearTimeout(timer);
@@ -202,7 +208,7 @@ window.addEventListener('keydown', (e) => {
       break;
     case 'ArrowDown': case 'KeyS':
       e.preventDefault();
-      if (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; draw(); }
+      if (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; addScore(1); draw(); }
       break;
     case 'ArrowUp': case 'KeyW': {
       e.preventDefault();
@@ -212,7 +218,9 @@ window.addEventListener('keydown', (e) => {
     }
     case 'Space': {
       e.preventDefault();
-      while (!collide(piece.cells, piece.r + 1, piece.c)) piece.r++;
+      let dropped = 0;
+      while (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; dropped++; }
+      addScore(dropped * 2);
       lock();
       break;
     }
