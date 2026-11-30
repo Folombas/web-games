@@ -231,3 +231,10 @@ function reflectSound() {
 soundBtn.addEventListener('click', () => { sound.toggle(); reflectSound(); });
 reflectSound();
 document.querySelector('.actions').appendChild(soundBtn);
+
+
+// Панель правил (сворачиваемая).
+const rules = document.createElement('details');
+rules.className = 'rules';
+rules.innerHTML = '<summary>📖 Правила</summary><p>Клади карту того же цвета или номинала. Skip и Reverse пропускают ход соперника, +2 и Wild +4 заставляют его брать карты. Wild +4 можно играть, только если нет карт активного цвета. Нет хода — возьми карту (D). Победа — пустая рука!</p>';
+document.querySelector('.score').after(rules);
