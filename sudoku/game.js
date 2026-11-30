@@ -38,6 +38,9 @@ function render() {
     el.classList.toggle('conflict', bad.has(i));
     el.classList.toggle('sel', i === sel);
     el.classList.toggle('same', !!v && v === board[sel] && i !== sel);
+    const sr = Math.floor(sel / 9), sc = sel % 9;
+    const pr = Math.floor(i / 9), pc = i % 9;
+    el.classList.toggle('peer', i !== sel && (pr === sr || pc === sc || (Math.floor(pr / 3) === Math.floor(sr / 3) && Math.floor(pc / 3) === Math.floor(sc / 3))));
     const base = cellName(i);
     const g = givens.has(i) ? ' дано' : '';
     el.setAttribute('aria-label', base + (v ? ', значение ' + v : ', пусто') + g
