@@ -1,6 +1,6 @@
 'use strict';
 
-import { loadBest, saveBest, randomInt } from '../js/core.js';
+import { loadBest, saveBest, randomInt, onAutoPause } from '../js/core.js';
 
 /* Тетрис: 7 фигур, вращение, превью, очки 100/300/500/800, нарастающая скорость. */
 const canvas = document.getElementById('game');
@@ -234,9 +234,4 @@ draw();
 start();
 
 // Автопауза при потере фокуса вкладки.
-window.addEventListener('blur', () => {
-  if (running && !paused) togglePause();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && running && !paused) togglePause();
-});
+onAutoPause(() => { if (running && !paused) togglePause(); });

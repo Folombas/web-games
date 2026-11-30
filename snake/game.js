@@ -1,6 +1,6 @@
 'use strict';
 
-import { loadBest, saveBest, onSwipe, randomInt } from '../js/core.js';
+import { loadBest, saveBest, onSwipe, randomInt, onAutoPause } from '../js/core.js';
 
 /* Змейка: canvas-рендер, стрелки/WASD, свайпы, пауза (Space), рестарт (R), рекорд в localStorage. */
 const canvas = document.getElementById('game');
@@ -172,9 +172,4 @@ restartBtn.addEventListener('click', reset);
 reset();
 
 // Автопауза: вкладка потеряла фокус — змейка не умирает за кадром.
-window.addEventListener('blur', () => {
-  if (state.running && !state.paused) togglePause();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state.running && !state.paused) togglePause();
-});
+onAutoPause(() => { if (state.running && !state.paused) togglePause(); });
