@@ -147,7 +147,11 @@ function togglePause() {
   status(state.paused ? 'Пауза (Space, чтобы продолжить)' : 'Игра идёт');
 }
 
-setInterval(() => { if (state.running && !state.paused) step(); }, TICK);
+function tickMs() { return Math.max(70, TICK - Math.floor(state.score / 50) * 10); }
+(function loop() {
+  if (state.running && !state.paused) step();
+  setTimeout(loop, tickMs());
+})();
 
 const KEY_DIRS = {
   ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
