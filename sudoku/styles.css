@@ -95,3 +95,6 @@ body {
 /* Итерация 2: подсказка и подсветка одинаковых цифр. */
 .num--hint { width: auto; padding: 0 14px; }
 .cell.same { background: rgba(124, 156, 255, 0.18); }
+
+/* Итерация 3: подсветка строки, столбца и квадрата выбранной клетки. */
+.cell.peer:not(.same):not(.sel) { background: rgba(255, 255, 255, 0.05); }

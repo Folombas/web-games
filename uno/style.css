@@ -44,3 +44,9 @@
 .color--G { background: var(--green); } .color--Y { background: var(--yellow); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ucard, .btn { transition: none; } }
+
+.rules { margin: 10px 0; color: var(--muted); font-size: 14px; }
+.rules summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.rules p { line-height: 1.5; margin: 8px 0 0; }
+
+.btn--ghost { font-size: 12px; padding: 6px 12px; }

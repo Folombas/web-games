@@ -1,6 +1,6 @@
 'use strict';
 
-import { loadBest, saveBest, randomInt } from '../js/core.js';
+import { loadBest, saveBest, randomInt, onAutoPause } from '../js/core.js';
 
 /* Тетрис: 7 фигур, вращение, превью, очки 100/300/500/800, нарастающая скорость. */
 const canvas = document.getElementById('game');
@@ -87,6 +87,12 @@ function lock() {
     restartTimer();
   }
   spawn();
+}
+
+function addScore(n) {
+  score += n;
+  scoreEl.textContent = String(score);
+  if (score > best) { best = score; saveBest(BEST_KEY, best); bestEl.textContent = String(best); }
 }
 
 function tickInterval() { return Math.max(150, 800 - Math.floor(lines / 10) * 75); }
@@ -202,7 +208,7 @@ window.addEventListener('keydown', (e) => {
       break;
     case 'ArrowDown': case 'KeyS':
       e.preventDefault();
-      if (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; draw(); }
+      if (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; addScore(1); draw(); }
       break;
     case 'ArrowUp': case 'KeyW': {
       e.preventDefault();
@@ -212,7 +218,9 @@ window.addEventListener('keydown', (e) => {
     }
     case 'Space': {
       e.preventDefault();
-      while (!collide(piece.cells, piece.r + 1, piece.c)) piece.r++;
+      let dropped = 0;
+      while (!collide(piece.cells, piece.r + 1, piece.c)) { piece.r++; dropped++; }
+      addScore(dropped * 2);
       lock();
       break;
     }
@@ -234,9 +242,4 @@ draw();
 start();
 
 // Автопауза при потере фокуса вкладки.
-window.addEventListener('blur', () => {
-  if (running && !paused) togglePause();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && running && !paused) togglePause();
-});
+onAutoPause(() => { if (running && !paused) togglePause(); });
