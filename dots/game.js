@@ -1,5 +1,6 @@
 import { allEdges, boxEdges, boxesOfEdge, completedBoxes, N, BOXES } from "./core.js";
 import { chooseMove } from "./ai.js";
+import { loadJSON, saveJSON } from "../js/core.js";
 
 const STORAGE_KEY = "web-games.dots.v1";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -70,11 +71,11 @@ const sound = (() => {
 
 function saveSettings() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    saveJSON(STORAGE_KEY, {
       mode: state.mode,
       difficulty: state.difficulty,
       sound: state.sound,
-    }));
+    });
   } catch (e) {
     // localStorage недоступен - просто продолжаем без сохранения.
   }
@@ -82,9 +83,8 @@ function saveSettings() {
 
 function loadSettings() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
+    const data = loadJSON(STORAGE_KEY, null);
+    if (!data) return;
     if (data.mode === "pvp" || data.mode === "ai") state.mode = data.mode;
     if (data.difficulty === "easy" || data.difficulty === "hard") state.difficulty = data.difficulty;
     if (typeof data.sound === "boolean") state.sound = data.sound;

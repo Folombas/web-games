@@ -1,4 +1,5 @@
 import { bestMove, evaluate } from "./ai.js";
+import { loadJSON, saveJSON } from "../js/core.js";
 
 const STORAGE_KEY = "web-games.tictactoe.v1";
 
@@ -68,12 +69,12 @@ const sound = (() => {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    saveJSON(STORAGE_KEY, {
       scores: state.scores,
       sound: state.sound,
       mode: state.mode,
       difficulty: state.difficulty,
-    }));
+    });
   } catch (e) {
     // localStorage недоступен - просто продолжаем без сохранения.
   }
@@ -81,9 +82,8 @@ function saveState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
+    const data = loadJSON(STORAGE_KEY, null);
+    if (!data) return;
     if (data.scores) state.scores = { X: 0, O: 0, draw: 0, ...data.scores };
     if (typeof data.sound === "boolean") state.sound = data.sound;
     if (data.mode === "pvp" || data.mode === "ai") state.mode = data.mode;
