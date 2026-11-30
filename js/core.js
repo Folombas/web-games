@@ -34,3 +34,29 @@ export function onSwipe(handler) {
     start = null;
   }, { passive: true });
 }
+
+
+/* Автопауза: cb вызывается, когда вкладка теряет фокус или скрывается. */
+export function onAutoPause(cb) {
+  window.addEventListener('blur', cb);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cb(); });
+}
+
+/* JSON-настройки в localStorage с защитой от битых данных и недоступности. */
+export function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+export function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    /* localStorage недоступен — продолжаем без сохранения. */
+  }
+}
