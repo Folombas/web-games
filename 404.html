@@ -27,8 +27,22 @@
 </head>
 <body>
     <button id="theme-toggle" class="theme-btn" aria-label="Сменить тему">🌙</button>
+    
   <a class="skip-link" href="#main">Перейти к содержимому</a>
-  <main class="app" id="main" style="max-width: 640px;">
+  
+    <div class="controls-wrapper">
+        <div class="search-box">
+            <input type="text" id="game-search" placeholder="Поиск игры..." aria-label="Поиск игры">
+        </div>
+        <div class="filters-container">
+            <button class="filter-btn active" data-filter="all">Все игры</button>
+            <button class="filter-btn" data-filter="logic">Логика</button>
+            <button class="filter-btn" data-filter="arcade">Аркада</button>
+            <button class="filter-btn" data-filter="card">Карточные</button>
+        </div>
+    </div>
+    
+<main class="app" id="main" style="max-width: 640px;">
     <header class="app__header">
       <span class="app__badge">folombas · web-games</span>
       <p class="code-404">404</p>
