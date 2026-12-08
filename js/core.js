@@ -134,3 +134,42 @@ document.addEventListener('DOMContentLoaded', () => {
         updateIcon();
     });
 });
+
+// Логика фильтрации (работает вместе с поиском)
+document.addEventListener('DOMContentLoaded', () => {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const gameCards = document.querySelectorAll('.game-card');
+    const searchInput = document.getElementById('game-search');
+
+    if (filterBtns.length === 0) return;
+
+    let activeFilter = 'all';
+
+    function applyFilters() {
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        
+        gameCards.forEach(card => {
+            const title = card.querySelector('h2')?.textContent.toLowerCase() || '';
+            const desc = card.querySelector('p')?.textContent.toLowerCase() || '';
+            const cat = card.getAttribute('data-category') || 'all';
+            
+            const matchesSearch = title.includes(query) || desc.includes(query);
+            const matchesFilter = activeFilter === 'all' || cat === activeFilter;
+            
+            card.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+        });
+    }
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-filter');
+            applyFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+    }
+});
