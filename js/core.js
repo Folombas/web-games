@@ -60,3 +60,21 @@ export function saveJSON(key, value) {
     /* localStorage недоступен — продолжаем без сохранения. */
   }
 }
+
+// Фильтрация игр по поисковому запросу
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('game-search');
+    if (!searchInput) return;
+
+    const gameCards = document.querySelectorAll('.game-card');
+
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        gameCards.forEach(card => {
+            const title = card.querySelector('h2')?.textContent.toLowerCase() || '';
+            const desc = card.querySelector('p')?.textContent.toLowerCase() || '';
+            const matches = title.includes(query) || desc.includes(query);
+            card.style.display = matches ? '' : 'none';
+        });
+    });
+});
