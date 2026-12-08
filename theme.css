@@ -1,0 +1,30 @@
+/* ==========================================================================
+   Material Design 3 - Themes for Web Games
+   ========================================================================== */
+:root, [data-theme="dark"] {
+    --bg-color: #141218;
+    --surface-color: #1D1B20;
+    --surface-variant: #49454F;
+    --text-color: #E6E0E9;
+    --text-muted: #CAC4D0;
+    --primary-color: #D0BCFF;
+    --on-primary: #381E72;
+    --outline: #938F99;
+}
+
+[data-theme="light"] {
+    --bg-color: #FEF7FF;
+    --surface-color: #F3EDF7;
+    --surface-variant: #E7E0EC;
+    --text-color: #1D1B20;
+    --text-muted: #49454F;
+    --primary-color: #6750A4;
+    --on-primary: #FFFFFF;
+    --outline: #79747E;
+}
+
+html, body {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
