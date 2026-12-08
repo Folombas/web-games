@@ -1,41 +1,30 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. ЛОГИКА ТЕМЫ
-    const themeBtn = document.getElementById('theme-toggle');
     const htmlEl = document.documentElement;
-
-    function updateThemeUI() {
+    
+    // ==== 1. Логика темы ====
+    const themeBtn = document.getElementById('theme-toggle');
+    function updateTheme() {
         const isDark = htmlEl.getAttribute('data-theme') === 'dark';
         if (themeBtn) themeBtn.textContent = isDark ? '☀️' : '🌙';
-        
-        // Обновляем цвет адресной строки в браузере
-        const meta = document.querySelector('meta[name="theme-color"]') || document.createElement('meta');
-        meta.name = 'theme-color';
-        meta.content = isDark ? '#141218' : '#FEF7FF';
-        document.head.appendChild(meta);
     }
-
-    // Инициализация темы
-    const savedTheme = localStorage.getItem('wg-theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    htmlEl.setAttribute('data-theme', savedTheme);
-    updateThemeUI();
+    
+    updateTheme(); // Ставим иконку при загрузке
 
     if (themeBtn) {
         themeBtn.addEventListener('click', () => {
-            const current = htmlEl.getAttribute('data-theme');
-            const next = current === 'dark' ? 'light' : 'dark';
-            htmlEl.setAttribute('data-theme', next);
-            localStorage.setItem('wg-theme', next);
-            updateThemeUI();
+            const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('wg-theme', nextTheme);
+            updateTheme();
         });
     }
 
-    // 2. ЛОГИКА ПОИСКА И ФИЛЬТРОВ
+    // ==== 2. Логика поиска и фильтров ====
     const searchInput = document.getElementById('game-search');
     const filterBtns = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('.game-card');
+    
     let activeFilter = 'all';
-
-    if (cards.length === 0) return;
 
     function applyFilters() {
         const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -48,7 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const matchesSearch = title.includes(query) || desc.includes(query);
             const matchesFilter = activeFilter === 'all' || cat === activeFilter;
 
-            card.style.display = (matchesSearch && matchesFilter) ? 'block' : 'none';
+            if (matchesSearch && matchesFilter) {
+                card.style.display = 'flex'; // Возвращаем flex для карточек
+            } else {
+                card.style.display = 'none';
+            }
         });
     }
 
