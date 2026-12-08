@@ -78,3 +78,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Утилиты для локальных рекордов
+window.GameRecords = {
+    getKey: (gameId) => `web-games-record-${gameId}`,
+    
+    get: (gameId) => {
+        const val = localStorage.getItem(GameRecords.getKey(gameId));
+        return val ? JSON.parse(val) : null;
+    },
+    
+    set: (gameId, score, label = 'Счёт') => {
+        const current = GameRecords.get(gameId);
+        if (!current || score > current.score) {
+            const record = { score, label, date: new Date().toISOString() };
+            localStorage.setItem(GameRecords.getKey(gameId), JSON.stringify(record));
+            return true; // новый рекорд
+        }
+        return false;
+    }
+};
+
+// Отображение рекордов на карточках в лобби
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.game-card').forEach(card => {
+        const gameId = card.dataset.gameId;
+        if (!gameId) return;
+        
+        const record = GameRecords.get(gameId);
+        if (record) {
+            const badge = document.createElement('div');
+            badge.className = 'record-badge';
+            badge.innerHTML = `🏆 ${record.label}: <strong>${record.score}</strong>`;
+            card.appendChild(badge);
+        }
+    });
+});
