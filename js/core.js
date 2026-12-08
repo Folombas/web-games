@@ -114,3 +114,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// Логика переключения темы
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const updateIcon = () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        btn.textContent = current === 'dark' ? '☀️' : '🌙';
+    };
+    updateIcon();
+
+    btn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('wg-theme', next);
+        updateIcon();
+    });
+});
