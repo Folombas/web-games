@@ -181,3 +181,29 @@ body {
     color: var(--md-sys-color-primary);
     font-size: 0.85rem;
 }
+
+/* ==========================================================================
+   Accessibility (A11y)
+   ========================================================================== */
+/* Явный фокус для клавиатуры */
+:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+    border-radius: var(--md-sys-shape-corner-medium);
+}
+
+/* Убираем стандартную рамку при клике мышью */
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Увеличиваем кликабельные зоны на мобильных */
+@media (max-width: 768px) {
+    .game-card .play-btn {
+        min-height: 48px;
+        min-width: 48px;
+    }
+    .game-card {
+        padding: 20px;
+    }
+}
