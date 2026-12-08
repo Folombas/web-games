@@ -173,3 +173,29 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.addEventListener('input', applyFilters);
     }
 });
+
+// Обновление цвета адресной строки (Theme Color) при смене темы
+document.addEventListener('DOMContentLoaded', () => {
+    function updateMetaThemeColor() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const color = isDark ? '#141218' : '#FEF7FF';
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.appendChild(meta);
+        }
+        meta.content = color;
+    }
+    
+    // Вызываем при загрузке
+    updateMetaThemeColor();
+    
+    // Слушаем клик по кнопке темы, чтобы обновить цвет
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            setTimeout(updateMetaThemeColor, 50);
+        });
+    }
+});

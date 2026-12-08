@@ -295,3 +295,24 @@ body {
     border-color: var(--primary-color) !important;
     color: var(--primary-color) !important;
 }
+
+/* ==========================================================================
+   Polish & Transitions
+   ========================================================================== */
+/* Плавный переход для всех интерактивных элементов */
+button, a, input, .game-card {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Микро-анимация нажатия */
+button:active, .game-card:active {
+    transform: scale(0.97);
+}
+
+/* Уважение к настройкам ОС (отключение анимаций для доступности) */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
