@@ -316,3 +316,80 @@ button:active, .game-card:active {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* ==========================================================================
+   Clean UI Layout for Web Games
+   ========================================================================== */
+.controls-wrapper {
+    max-width: 1000px;
+    margin: 0 auto 30px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.search-box { width: 100%; max-width: 600px; }
+#game-search {
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+#game-search:focus { border-color: var(--primary); }
+
+.filters-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.filter-btn {
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--outline);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+}
+
+/* Сетка карточек */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+.game-card {
+    background: var(--surface) !important;
+    border: 1px solid var(--outline) !important;
+    border-radius: 16px;
+    padding: 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+    .games-grid { grid-template-columns: 1fr; }
+    .theme-btn { top: 16px; right: 16px; width: 44px; height: 44px; }
+    .filter-btn { flex: 1 1 45%; text-align: center; }
+}
