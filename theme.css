@@ -1,50 +1,17 @@
 :root, [data-theme="dark"] {
-    --bg: #141218;
-    --surface: #1D1B20;
-    --surface-variant: #49454F;
-    --text: #E6E0E9;
-    --text-muted: #CAC4D0;
-    --primary: #D0BCFF;
-    --on-primary: #381E72;
-    --outline: #938F99;
+    --bg: #141218; --surface: #1D1B20; --surface-variant: #49454F;
+    --text: #E6E0E9; --text-muted: #CAC4D0; --primary: #D0BCFF;
+    --on-primary: #381E72; --outline: #938F99;
 }
-
 [data-theme="light"] {
-    --bg: #FEF7FF;
-    --surface: #F3EDF7;
-    --surface-variant: #E7E0EC;
-    --text: #1D1B20;
-    --text-muted: #49454F;
-    --primary: #6750A4;
-    --on-primary: #FFFFFF;
-    --outline: #79747E;
+    --bg: #FEF7FF; --surface: #F3EDF7; --surface-variant: #E7E0EC;
+    --text: #1D1B20; --text-muted: #49454F; --primary: #6750A4;
+    --on-primary: #FFFFFF; --outline: #79747E;
 }
-
-/* Принудительное применение темы */
 html, body {
     background-color: var(--bg) !important;
     color: var(--text) !important;
     transition: background-color 0.3s, color 0.3s;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
 }
-
-/* Плавающая кнопка темы */
-.theme-btn {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--surface-variant);
-    color: var(--text);
-    border: 2px solid var(--outline);
-    font-size: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 9999;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    transition: transform 0.2s;
-}
-.theme-btn:hover { transform: scale(1.1); }

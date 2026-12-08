@@ -1,395 +1,68 @@
-:root {
-  --bg: #0b1020;
-  --panel: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.12);
-  --text: #eef2ff;
-  --muted: #9aa3c7;
-  --accent: #7c9cff;
-  --accent-2: #4dd4ac;
-  --shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+@import url('theme.css');
+
+/* ==== Шапка и Навигация ==== */
+.theme-btn {
+    position: fixed; top: 20px; right: 20px; width: 48px; height: 48px;
+    border-radius: 50%; background: var(--surface-variant); color: var(--text);
+    border: 2px solid var(--outline); font-size: 24px; display: flex;
+    align-items: center; justify-content: center; cursor: pointer; z-index: 9999;
+    transition: transform 0.2s;
 }
+.theme-btn:hover { transform: scale(1.1); }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; }
+.site-header { text-align: center; padding: 60px 20px 20px; }
+.site-header h1 { font-size: 2.5rem; margin: 0 0 10px; }
+.site-header p { color: var(--text-muted); font-size: 1.1rem; }
 
-body {
-  min-height: 100vh;
-  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--text);
-  background:
-    radial-gradient(900px 600px at 15% -10%, rgba(124, 156, 255, 0.18), transparent 60%),
-    radial-gradient(800px 500px at 110% 10%, rgba(77, 212, 172, 0.12), transparent 55%),
-    var(--bg);
-}
-
-.app { max-width: 860px; margin: 0 auto; padding: 40px 20px 48px; }
-.app__header { text-align: center; margin-bottom: 32px; }
-.app__badge {
-  display: inline-block; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px;
-  background: var(--panel);
-}
-.app__title { font-size: clamp(34px, 6vw, 52px); margin: 16px 0 8px; }
-.app__subtitle { margin: 0 auto; color: var(--muted); line-height: 1.5; max-width: 560px; }
-
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
-
-.card {
-  position: relative; display: flex; flex-direction: column; gap: 10px;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
-  padding: 18px; text-decoration: none; color: inherit;
-  backdrop-filter: blur(12px); transition: transform 0.2s, border-color 0.2s, background 0.2s;
-}
-.card--playable:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(124, 156, 255, 0.6); background: rgba(255, 255, 255, 0.09); }
-
-.card__preview {
-  height: 130px; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-}
-.preview-svg { width: 96px; height: 96px; }
-.card__title { margin: 6px 0 0; font-size: 22px; }
-.card__desc { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-
-.card__tags { list-style: none; display: flex; gap: 6px; padding: 0; margin: 2px 0 0; flex-wrap: wrap; }
-.card__tags li {
-  font-size: 11px; padding: 4px 10px; border: 1px solid var(--border);
-  border-radius: 999px; color: var(--muted);
-}
-
-.card__cta { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 600; font-size: 14px; }
-
-.app__footer { text-align: center; margin-top: 36px; color: var(--muted); font-size: 14px; }
-.app__footer a { color: var(--accent); }
-
-@media (max-width: 640px) {
-  .cards { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
-
-.skip-link {
-  position: absolute; left: 16px; top: -56px; z-index: 100;
-  background: var(--accent); color: #0b1020; padding: 10px 16px;
-  border-radius: 12px; font-weight: 600; text-decoration: none; transition: top 0.2s;
-}
-.skip-link:not(:focus):not(:focus-visible) { top: -56px; }
-.skip-link:focus, .skip-link:focus-visible { top: 16px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* ==========================================================================
-   M3 Color Tokens (Dark Theme)
-   ========================================================================== */
-:root {
-    --md-sys-color-primary: #D0BCFF;
-    --md-sys-color-on-primary: #381E72;
-    --md-sys-color-surface: #1D1B20;
-    --md-sys-color-on-surface: #E6E0E9;
-    --md-sys-color-surface-variant: #49454F;
-    --md-sys-color-on-surface-variant: #CAC4D0;
-    --md-sys-color-outline: #938F99;
-    --md-sys-color-outline-variant: #49454F;
-    --md-sys-shape-corner-medium: 12px;
-    --md-sys-shape-corner-large: 16px;
-    --md-sys-shape-corner-full: 9999px;
-}
-
-body {
-    background-color: var(--md-sys-color-surface);
-    color: var(--md-sys-color-on-surface);
-}
-
-/* Карточки игр в стиле M3 */
-.game-card {
-    background-color: var(--md-sys-color-surface-variant);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-large);
-    padding: 24px;
-    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), 
-                box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.game-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    border-color: var(--md-sys-color-primary);
-}
-
-.game-card h2 {
-    color: var(--md-sys-color-primary);
-    font-size: 1.5rem;
-    margin-bottom: 8px;
-}
-
-.game-card p {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-/* Кнопка "Играть" в стиле M3 Filled */
-.game-card .play-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 24px;
-    background-color: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-    border-radius: var(--md-sys-shape-corner-full);
-    font-weight: 600;
-    font-size: 0.875rem;
-    text-decoration: none;
-    margin-top: 16px;
-    transition: background 0.2s, transform 0.1s;
-}
-
-.game-card .play-btn:active {
-    transform: scale(0.96);
-}
-
-/* Поиск игр */
-.search-container {
-    max-width: 600px;
-    margin: 0 auto 32px;
-    padding: 0 16px;
-}
-
-#game-search {
-    width: 100%;
-    padding: 14px 20px;
-    background: var(--md-sys-color-surface-variant);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-full);
-    color: var(--md-sys-color-on-surface);
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-#game-search:focus {
-    border-color: var(--md-sys-color-primary);
-}
-
-.record-badge {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 6px 14px;
-    background: rgba(208, 188, 255, 0.15);
-    border: 1px solid var(--md-sys-color-primary);
-    border-radius: var(--md-sys-shape-corner-full);
-    color: var(--md-sys-color-primary);
-    font-size: 0.85rem;
-}
-
-/* ==========================================================================
-   Accessibility (A11y)
-   ========================================================================== */
-/* Явный фокус для клавиатуры */
-:focus-visible {
-    outline: 3px solid var(--md-sys-color-primary);
-    outline-offset: 3px;
-    border-radius: var(--md-sys-shape-corner-medium);
-}
-
-/* Убираем стандартную рамку при клике мышью */
-:focus:not(:focus-visible) {
-    outline: none;
-}
-
-/* Увеличиваем кликабельные зоны на мобильных */
-@media (max-width: 768px) {
-    .game-card .play-btn {
-        min-height: 48px;
-        min-width: 48px;
-    }
-    .game-card {
-        padding: 20px;
-    }
-}
-.filters-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-bottom: 20px;
-}
-.filter-btn {
-    padding: 8px 20px;
-    border-radius: 999px;
-    background: var(--surface-variant);
-    color: var(--text-color);
-    border: 1px solid var(--outline);
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s;
-}
-.filter-btn.active, .filter-btn:hover {
-    background: var(--primary-color);
-    color: var(--on-primary);
-    border-color: var(--primary-color);
-}
-
-/* ==========================================================================
-   Responsive Design (Mobile & Tablet)
-   ========================================================================== */
-/* Базовая сетка для планшетов */
-.games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
-    padding: 0 16px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-@media (max-width: 768px) {
-    /* Отключаем горизонтальный скролл */
-    html, body { overflow-x: hidden; }
-    
-    /* Сетка в одну колонку на смартфонах */
-    .games-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-    
-    /* Увеличиваем тач-зоны */
-    .filter-btn, .game-card .play-btn, .theme-btn, #game-search {
-        min-height: 48px;
-    }
-    
-    .filter-btn {
-        flex: 1 1 calc(50% - 10px); /* Кнопки фильтров в 2 колонки */
-        font-size: 0.9rem;
-        padding: 10px;
-    }
-    
-    .theme-btn {
-        top: 16px;
-        right: 16px;
-        width: 44px;
-        height: 44px;
-        font-size: 20px;
-    }
-
-    /* Заголовки */
-    h1 { font-size: 2rem; }
-    .game-card h2 { font-size: 1.3rem; }
-}
-
-@media (max-width: 480px) {
-    .filter-btn {
-        flex: 1 1 100%; /* Кнопки фильтров в 1 колонку на очень узких экранах */
-    }
-}
-
-/* Переопределяем цвета карточек на переменные темы */
-.game-card {
-    background-color: var(--surface-color) !important;
-    border-color: var(--outline) !important;
-}
-.game-card h2 { color: var(--primary-color) !important; }
-.game-card p { color: var(--text-muted) !important; }
-.record-badge {
-    background: rgba(103, 80, 164, 0.15) !important;
-    border-color: var(--primary-color) !important;
-    color: var(--primary-color) !important;
-}
-
-/* ==========================================================================
-   Polish & Transitions
-   ========================================================================== */
-/* Плавный переход для всех интерактивных элементов */
-button, a, input, .game-card {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Микро-анимация нажатия */
-button:active, .game-card:active {
-    transform: scale(0.97);
-}
-
-/* Уважение к настройкам ОС (отключение анимаций для доступности) */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
-}
-
-/* ==========================================================================
-   Clean UI Layout for Web Games
-   ========================================================================== */
+/* ==== Поиск и Фильтры ==== */
 .controls-wrapper {
-    max-width: 1000px;
-    margin: 0 auto 30px;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    align-items: center;
+    max-width: 1000px; margin: 0 auto 40px; padding: 0 20px;
+    display: flex; flex-direction: column; gap: 16px; align-items: center;
 }
-
 .search-box { width: 100%; max-width: 600px; }
 #game-search {
-    width: 100%;
-    padding: 14px 20px;
-    background: var(--surface);
-    border: 1px solid var(--outline);
-    border-radius: 999px;
-    color: var(--text);
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.2s;
+    width: 100%; padding: 14px 20px; background: var(--surface);
+    border: 1px solid var(--outline); border-radius: 999px; color: var(--text);
+    font-size: 1rem; outline: none; box-sizing: border-box;
 }
 #game-search:focus { border-color: var(--primary); }
 
-.filters-container {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
+.filters-container { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .filter-btn {
-    padding: 8px 20px;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--outline);
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s;
+    padding: 8px 20px; border-radius: 999px; background: var(--surface);
+    color: var(--text); border: 1px solid var(--outline); cursor: pointer;
+    font-weight: 500; transition: all 0.2s;
 }
 .filter-btn.active, .filter-btn:hover {
-    background: var(--primary);
-    color: var(--on-primary);
-    border-color: var(--primary);
+    background: var(--primary); color: var(--on-primary); border-color: var(--primary);
 }
 
-/* Сетка карточек */
+/* ==== Сетка карточек ==== */
 .games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 24px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px 40px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px; max-width: 1200px; margin: 0 auto; padding: 0 20px 60px;
 }
 .game-card {
-    background: var(--surface) !important;
-    border: 1px solid var(--outline) !important;
-    border-radius: 16px;
-    padding: 24px;
+    background: var(--surface); border: 1px solid var(--outline);
+    border-radius: 16px; padding: 24px; display: flex; flex-direction: column;
     transition: transform 0.2s, box-shadow 0.2s;
 }
-.game-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-}
+.game-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.game-card h2 { margin: 0 0 10px; font-size: 1.4rem; }
+.game-card p { margin: 0 0 20px; color: var(--text-muted); flex-grow: 1; }
 
-/* Мобильная адаптация */
+.play-btn {
+    display: inline-block; text-align: center; padding: 10px 24px;
+    background: var(--primary); color: var(--on-primary);
+    border-radius: 999px; text-decoration: none; font-weight: 600;
+    transition: opacity 0.2s;
+}
+.play-btn:hover { opacity: 0.9; }
+
+/* ==== Мобильная версия ==== */
 @media (max-width: 768px) {
     .games-grid { grid-template-columns: 1fr; }
     .theme-btn { top: 16px; right: 16px; width: 44px; height: 44px; }
     .filter-btn { flex: 1 1 45%; text-align: center; }
+    .site-header h1 { font-size: 2rem; }
 }
