@@ -49,4 +49,28 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
       if (frame.requestFullscreen) frame.requestFullscreen();
     });
   </script>
+
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const iframe = document.getElementById('game-frame');
+      
+      // Ждем загрузки iframe и внедряем стили
+      iframe.addEventListener('load', () => {
+        try {
+          const innerDoc = iframe.contentDocument || iframe.contentWindow.document;
+          const style = innerDoc.createElement('style');
+          style.innerHTML = `
+            /* Скрываем старую навигацию игр, чтобы не дублировать шапку Astro */
+            nav, .header, header, .back-btn, .game-header { display: none !important; }
+            /* Убираем лишние отступы у body внутри игры */
+            body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; }
+          `;
+          innerDoc.head.appendChild(style);
+        } catch (e) {
+          console.log('Не удалось внедрить стили в iframe (CORS)');
+        }
+      });
+    });
+  </script>
 </Layout>
+
