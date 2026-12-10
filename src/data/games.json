@@ -1,8 +1,37 @@
 [
-  { "id": "tic-tac-toe", "title": "Крестики-нолики", "desc": "Классика с минимакс-ИИ", "icon": "❌⭕", "category": "Логика" },
-  { "id": "dots", "title": "Точки", "desc": "Захват территории", "icon": "🔵", "category": "Логика" },
-  { "id": "snake", "title": "Змейка", "desc": "Canvas 20x20, свайпы", "icon": "🐍", "category": "Аркада" },
-  { "id": "tetris", "title": "Тетрис", "desc": "7 фигур, превью, скорость", "icon": "🧱", "category": "Аркада" },
-  { "id": "sudoku", "title": "Судоку", "desc": "3 уровня сложности", "icon": "🔢", "category": "Логика" },
-  { "id": "uno", "title": "Uno", "desc": "Карточная игра с ИИ", "icon": "🃏", "category": "Настольные" }
+  {
+    "id": "tic-tac-toe",
+    "title": "Крестики-нолики",
+    "desc": "Классика с минимакс-ИИ",
+    "icon": "❌⭕",
+    "category": "Логика"
+  },
+  {
+    "id": "dots",
+    "title": "Точки",
+    "desc": "Захват территории",
+    "icon": "🔵",
+    "category": "Логика"
+  },
+  {
+    "id": "snake",
+    "title": "Змейка",
+    "desc": "Canvas 20x20, свайпы",
+    "icon": "🐍",
+    "category": "Аркада"
+  },
+  {
+    "id": "sudoku",
+    "title": "Судоку",
+    "desc": "3 уровня сложности",
+    "icon": "🔢",
+    "category": "Логика"
+  },
+  {
+    "id": "uno",
+    "title": "Uno",
+    "desc": "Карточная игра с ИИ",
+    "icon": "🃏",
+    "category": "Настольные"
+  }
 ]
