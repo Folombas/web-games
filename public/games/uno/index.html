@@ -104,5 +104,35 @@
     <!-- Плавающая кнопка "Правила" -->
     <button id="uno-help-btn" class="uno-help-btn">❓ Правила</button>
 
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('uno-rules-overlay');
+            const startBtn = document.getElementById('start-uno-btn');
+            const helpBtn = document.getElementById('uno-help-btn');
+
+            // Проверяем, играл ли уже пользователь (сохраняем в localStorage)
+            const hasPlayed = localStorage.getItem('uno-has-played');
+
+            // Если играет впервые — показываем правила сразу
+            if (!hasPlayed) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+
+            // Кнопка "Понятно, начинаем"
+            startBtn.addEventListener('click', () => {
+                overlay.classList.add('hidden');
+                localStorage.setItem('uno-has-played', 'true');
+            });
+
+            // Кнопка "Правила" (открыть в любой момент)
+            helpBtn.addEventListener('click', () => {
+                overlay.classList.remove('hidden');
+            });
+        });
+    </script>
+
 </body>
 </html>
