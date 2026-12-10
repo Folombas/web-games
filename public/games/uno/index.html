@@ -8,12 +8,15 @@
   <link rel="icon" href="../favicon.svg" />
   <link rel="stylesheet" href="../styles.css" />
   <link rel="stylesheet" href="style.css" />
-<style>body { margin: 0; padding: 0; height: 100vh; overflow: hidden; }</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
   <main class="app uno" id="main">
-    
+    <header class="topbar">
+      <a class="back" href="../">← В лобби</a>
+      <h1 class="topbar__title">🃏 Uno</h1>
+      <button class="btn" id="newGame" type="button" title="Горячая клавиша: N">Новая партия</button>
+    </header>
 
     <section class="side" id="aiSide" aria-label="Рука ИИ">
       <div class="side__label">🤖 ИИ · карт: <span id="aiCount">7</span> <span class="uno-badge" id="aiUno" hidden>UNO!</span></div>
