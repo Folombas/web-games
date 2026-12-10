@@ -74,5 +74,35 @@
   </div>
 
   <script type="module" src="game.js"></script>
+
+    <!-- Оверлей с правилами -->
+    <div id="uno-rules-overlay" class="uno-modal-overlay">
+        <div class="uno-modal">
+            <h2>🎉 Добро пожаловать в UNO!</h2>
+            <p class="uno-subtitle">Цель игры — первым избавиться от всех карт на руках.</p>
+            
+            <h3>Как играть:</h3>
+            <ul>
+                <li>Кладите карту, которая совпадает по <strong>цвету</strong> или <strong>числу/символу</strong> с верхней картой в центре.</li>
+                <li>Если подходящей карты нет — берите новую из колоды.</li>
+                <li>Когда у вас остается <strong>одна карта</strong>, обязательно нажмите кнопку <strong>UNO!</strong> (иначе получите штраф — 2 карты).</li>
+            </ul>
+
+            <h3>Спецкарты:</h3>
+            <ul class="uno-special-cards">
+                <li><strong>🚫 Пропуск (Skip):</strong> Следующий игрок пропускает ход.</li>
+                <li><strong>🔄 Разворот (Reverse):</strong> Меняет направление хода.</li>
+                <li><strong>➕2 (+2):</strong> Следующий берет 2 карты и пропускает ход.</li>
+                <li><strong>🎨 Смена цвета (Wild):</strong> Выбираете любой цвет для следующего хода.</li>
+                <li><strong>➕4 (+4):</strong> Выбираете цвет, следующий игрок берет 4 карты.</li>
+            </ul>
+
+            <button id="start-uno-btn" class="uno-start-btn">Понятно, начинаем! 🚀</button>
+        </div>
+    </div>
+    
+    <!-- Плавающая кнопка "Правила" -->
+    <button id="uno-help-btn" class="uno-help-btn">❓ Правила</button>
+
 </body>
 </html>
