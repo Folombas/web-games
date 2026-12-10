@@ -57,25 +57,20 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
           loader.style.opacity = '0';
           setTimeout(() => loader.remove(), 500);
           
-          // МАГИЯ: Внедряем <base> для правильных путей и убираем лишние отступы
           try {
             const innerDoc = iframe.contentDocument || iframe.contentWindow.document;
             const basePath = `${base}games/${game.id}/`;
             
-            // Добавляем <base> в head
             if (!innerDoc.querySelector('base')) {
               const baseTag = innerDoc.createElement('base');
               baseTag.href = basePath;
               innerDoc.head.prepend(baseTag);
             }
 
-            // Убираем отступы body, чтобы игра заняла весь iframe, но НЕ трогаем шапки
             const style = innerDoc.createElement('style');
             style.innerHTML = `body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; }`;
             innerDoc.head.appendChild(style);
-          } catch (e) {
-            console.warn('Не удалось изменить iframe (возможно CORS)', e);
-          }
+          } catch (e) {}
         });
       }
 
