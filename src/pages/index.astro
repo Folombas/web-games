@@ -19,7 +19,7 @@ const categories = ['Все', ...new Set(games.map(g => g.category))];
     ))}
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="games-grid">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="games-grid">
     {games.map(game => (
       <div class="game-item" data-category={game.category}>
         <GameCard title={game.title} desc={game.desc} icon={game.icon} href={`${base}play/${game.id}/`} />
