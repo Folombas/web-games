@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import games from '../../data/games.json';
+
+export async function getStaticPaths() {
+  return games.map(game => ({
+    params: { id: game.id },
+    props: { game }
+  }));
+}
+
+const { game } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+---
+<Layout title={game.title}>
+  <div class="max-w-4xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-between items-center bg-[#1a1d2d] p-4 rounded-t-2xl border border-slate-700 border-b-0">
+      <div class="flex items-center gap-4 mb-4 md:mb-0">
+        <a href={`${base}`} class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-medium text-white transition-colors flex items-center gap-2">
+          ← В лобби
+        </a>
+        <h1 class="text-xl font-bold text-violet-400 font-['Outfit']">{game.icon} {game.title}</h1>
+      </div>
+      
+      <button id="fullscreen-btn" class="px-4 py-2 bg-violet-500/10 text-violet-400 hover:bg-violet-500/20 border border-violet-500/30 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+        На весь экран
+      </button>
+    </div>
+
+    <div class="bg-black rounded-b-2xl overflow-hidden border border-slate-700 shadow-2xl relative" style="aspect-ratio: 16/9;">
+      <iframe 
+        id="game-frame"
+        src={`${base}games/${game.id}/index.html`} 
+        class="w-full h-full absolute inset-0 border-0"
+        title={game.title}
+        allowfullscreen
+      ></iframe>
+    </div>
+    
+    <p class="text-center text-slate-500 text-sm mt-4">
+      Управление: {game.id === 'snake' ? 'Стрелки или свайпы' : game.id === 'tetris' ? 'Стрелки и пробел' : 'Мышь или касания'}
+    </p>
+  </div>
+
+  <script is:inline>
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+      const frame = document.getElementById('game-frame');
+      if (frame.requestFullscreen) frame.requestFullscreen();
+    });
+  </script>
+</Layout>

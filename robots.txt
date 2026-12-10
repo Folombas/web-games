@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://folombas.github.io/web-games/sitemap.xml

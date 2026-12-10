@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GameCard from '../components/GameCard.astro';
+import games from '../data/games.json';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const categories = ['Все', ...new Set(games.map(g => g.category))];
+---
+<Layout title="Все игры">
+  <div class="mb-10 text-center">
+    <h1 class="text-4xl md:text-5xl font-black text-white mb-4 font-['Outfit']">Игровая вселенная</h1>
+    <p class="text-slate-400 max-w-xl mx-auto">Выбирай игру по вкусу. Все игры работают прямо в браузере, без установки.</p>
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-3 mb-10" id="filters">
+    {categories.map((cat, i) => (
+      <button data-category={cat} class={`filter-btn px-5 py-2 rounded-full font-medium transition-colors border ${i === 0 ? 'bg-violet-500 text-white border-violet-500' : 'bg-[#1a1d2d] text-slate-300 border-slate-700 hover:border-violet-500'}`}>
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="games-grid">
+    {games.map(game => (
+      <div class="game-item" data-category={game.category}>
+        <GameCard title={game.title} desc={game.desc} icon={game.icon} href={`${base}play/${game.id}/`} />
+      </div>
+    ))}
+  </div>
+
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const btns = document.querySelectorAll('.filter-btn');
+      const items = document.querySelectorAll('.game-item');
+
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => {
+            b.classList.remove('bg-violet-500', 'text-white', 'border-violet-500');
+            b.classList.add('bg-[#1a1d2d]', 'text-slate-300', 'border-slate-700');
+          });
+          btn.classList.remove('bg-[#1a1d2d]', 'text-slate-300', 'border-slate-700');
+          btn.classList.add('bg-violet-500', 'text-white', 'border-violet-500');
+
+          const cat = btn.dataset.category;
+          items.forEach(item => {
+            item.style.display = (cat === 'Все' || item.dataset.category === cat) ? 'block' : 'none';
+          });
+        });
+      });
+    });
+  </script>
+</Layout>
