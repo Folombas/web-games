@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Косынка</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="top-row">
+            <div class="deck-pile" id="deck"></div>
+            <div class="waste-pile" id="waste"></div>
+            <div class="foundations">
+                <div class="foundation" id="f-hearts" data-suit="♥"></div>
+                <div class="foundation" id="f-diamonds" data-suit="♦"></div>
+                <div class="foundation" id="f-clubs" data-suit="♣"></div>
+                <div class="foundation" id="f-spades" data-suit="♠"></div>
+            </div>
+        </div>
+        <div class="tableau" id="tableau">
+            <!-- 7 колонок создадутся в JS -->
+        </div>
+    </div>
+    <div class="win-message" id="win-message">Вы выиграли! 🎉</div>
+    <script src="game.js"></script>
+</body>
+</html>
