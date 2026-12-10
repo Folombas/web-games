@@ -50,3 +50,62 @@ const SFX = {
 
 // Разблокировка аудио при первом клике
 document.addEventListener('click', initAudio, { once: true });
+
+// Магия: Наблюдаем за изменениями в DOM и добавляем эффекты
+document.addEventListener('DOMContentLoaded', () => {
+    // Настраиваем размер Canvas под экран
+    const canvas = document.getElementById('fx-canvas');
+    if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    let lastBoxTime = 0;
+    let comboCount = 0;
+    const board = document.querySelector('.board') || document.body;
+
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            // 1. Если добавлена линия
+            if (mutation.addedNodes.length > 0) {
+                mutation.addedNodes.forEach(node => {
+                    if (node.classList && node.classList.contains('line')) {
+                        SFX.drawLine();
+                    }
+                    
+                    // 2. Если захвачен квадрат (узел с классом box или cell)
+                    if (node.classList && (node.classList.contains('box') || node.classList.contains('cell-captured'))) {
+                        const rect = node.getBoundingClientRect();
+                        const centerX = rect.left + rect.width / 2;
+                        const centerY = rect.top + rect.height / 2;
+                        
+                        // Добавляем класс для анимации
+                        node.classList.add('box-captured');
+                        
+                        // Спавним конфетти
+                        if (window.spawnParticles) {
+                            const color = window.getComputedStyle(node).backgroundColor;
+                            window.spawnParticles(centerX, centerY, 30, [color, '#ffffff']);
+                        }
+
+                        // Логика комбо (если два квадрата захвачены менее чем за 800мс)
+                        const now = Date.now();
+                        if (now - lastBoxTime < 800) {
+                            comboCount++;
+                            SFX.combo();
+                            document.body.classList.add('shake');
+                            setTimeout(() => document.body.classList.remove('shake'), 400);
+                        } else {
+                            comboCount = 1;
+                            SFX.captureBox();
+                        }
+                        lastBoxTime = now;
+                    }
+                });
+            }
+        });
+    });
+
+    // Слушаем весь документ на добавление новых элементов
+    observer.observe(board, { childList: true, subtree: true });
+});
