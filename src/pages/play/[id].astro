@@ -14,72 +14,30 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 ---
 <Layout title={game.title}>
   <div class="max-w-5xl mx-auto flex flex-col" style="height: calc(100vh - 200px); min-height: 600px;">
-    
-    <div class="flex flex-col md:flex-row justify-between items-center bg-[var(--surface-color)] p-4 rounded-t-2xl border border-[var(--border-color)] border-b-0 shrink-0">
-      <div class="flex items-center gap-4 mb-4 md:mb-0">
+    <div class="flex justify-between items-center bg-[var(--surface-color)] p-4 rounded-t-2xl border border-[var(--border-color)] border-b-0 shrink-0">
+      <div class="flex items-center gap-4">
         <a href={`${base}`} class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-medium text-white transition-colors flex items-center gap-2">
           ← В лобби
         </a>
         <h1 class="text-xl font-bold text-violet-400 font-['Outfit']">{game.icon} {game.title}</h1>
       </div>
-      
       <button id="fullscreen-btn" class="px-4 py-2 bg-violet-500/10 text-violet-400 hover:bg-violet-500/20 border border-violet-500/30 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
         На весь экран
       </button>
     </div>
-
     <div class="bg-black rounded-b-2xl overflow-hidden border border-[var(--border-color)] shadow-2xl relative flex-1">
-      <div id="game-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[var(--bg-color)] z-10 transition-opacity duration-500">
-        <div class="w-12 h-12 border-4 border-violet-500/30 border-t-violet-500 rounded-full animate-spin mb-4"></div>
-        <p class="text-[var(--text-color)] font-medium animate-pulse">Загрузка {game.title}...</p>
-      </div>
-
       <iframe 
-        id="game-frame"
+        id="game-frame" 
         src={`${base}games/${game.id}/index.html`} 
-        class="w-full h-full border-0 absolute inset-0"
-        title={game.title}
+        class="w-full h-full border-0 absolute inset-0" 
         allowfullscreen
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
       ></iframe>
     </div>
   </div>
-
   <script is:inline>
-    document.addEventListener('DOMContentLoaded', () => {
-      const iframe = document.getElementById('game-frame');
-      const loader = document.getElementById('game-loader');
-      const fullscreenBtn = document.getElementById('fullscreen-btn');
-
-      if (iframe && loader) {
-        iframe.addEventListener('load', () => {
-          loader.style.opacity = '0';
-          setTimeout(() => loader.remove(), 500);
-          
-          try {
-            const innerDoc = iframe.contentDocument || iframe.contentWindow.document;
-            const basePath = `${base}games/${game.id}/`;
-            
-            if (!innerDoc.querySelector('base')) {
-              const baseTag = innerDoc.createElement('base');
-              baseTag.href = basePath;
-              innerDoc.head.prepend(baseTag);
-            }
-
-            const style = innerDoc.createElement('style');
-            style.innerHTML = `body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; }`;
-            innerDoc.head.appendChild(style);
-          } catch (e) {}
-        });
-      }
-
-      if (fullscreenBtn) {
-        fullscreenBtn.addEventListener('click', () => {
-          if (iframe.requestFullscreen) iframe.requestFullscreen();
-          else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
-        });
-      }
+    document.getElementById('fullscreen-btn')?.addEventListener('click', () => {
+      const frame = document.getElementById('game-frame');
+      if (frame?.requestFullscreen) frame.requestFullscreen();
     });
   </script>
 </Layout>
