@@ -56,6 +56,26 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         iframe.addEventListener('load', () => {
           loader.style.opacity = '0';
           setTimeout(() => loader.remove(), 500);
+          
+          // МАГИЯ: Внедряем <base> для правильных путей и убираем лишние отступы
+          try {
+            const innerDoc = iframe.contentDocument || iframe.contentWindow.document;
+            const basePath = `${base}games/${game.id}/`;
+            
+            // Добавляем <base> в head
+            if (!innerDoc.querySelector('base')) {
+              const baseTag = innerDoc.createElement('base');
+              baseTag.href = basePath;
+              innerDoc.head.prepend(baseTag);
+            }
+
+            // Убираем отступы body, чтобы игра заняла весь iframe, но НЕ трогаем шапки
+            const style = innerDoc.createElement('style');
+            style.innerHTML = `body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; }`;
+            innerDoc.head.appendChild(style);
+          } catch (e) {
+            console.warn('Не удалось изменить iframe (возможно CORS)', e);
+          }
         });
       }
 
@@ -63,20 +83,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         fullscreenBtn.addEventListener('click', () => {
           if (iframe.requestFullscreen) iframe.requestFullscreen();
           else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
-        });
-      }
-
-      if (iframe) {
-        iframe.addEventListener('load', () => {
-          try {
-            const innerDoc = iframe.contentDocument || iframe.contentWindow.document;
-            const style = innerDoc.createElement('style');
-            style.innerHTML = `
-              nav, .header, header, .back-btn, .game-header { display: none !important; }
-              body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-            `;
-            innerDoc.head.appendChild(style);
-          } catch (e) {}
         });
       }
     });
