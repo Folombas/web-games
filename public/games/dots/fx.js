@@ -109,3 +109,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // Слушаем весь документ на добавление новых элементов
     observer.observe(board, { childList: true, subtree: true });
 });
+
+// Кнопка управления звуком
+document.addEventListener('DOMContentLoaded', () => {
+    const muteBtn = document.createElement('button');
+    muteBtn.innerHTML = '🔊';
+    muteBtn.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:10000;width:48px;height:48px;border-radius:50%;background:#2f3542;color:#fff;border:1px solid #57606f;font-size:20px;cursor:pointer;transition:0.2s;';
+    document.body.appendChild(muteBtn);
+
+    let isMuted = localStorage.getItem('dots-muted') === 'true';
+    if (isMuted) {
+        muteBtn.innerHTML = '🔇';
+        audioCtx = null; // Отключаем звук
+    }
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        localStorage.setItem('dots-muted', isMuted);
+        if (isMuted) {
+            muteBtn.innerHTML = '🔇';
+            if (audioCtx) audioCtx.suspend();
+        } else {
+            muteBtn.innerHTML = '🔊';
+            if (!audioCtx) initAudio();
+            else audioCtx.resume();
+        }
+    });
+});
