@@ -216,3 +216,35 @@ function checkWin() {
 createDeck();
 dealCards();
 render();
+
+// Логика управления окном правил
+document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('solitaire-rules');
+    const closeBtn = document.getElementById('close-rules');
+    const startBtn = document.getElementById('start-game-btn');
+    const helpBtn = document.getElementById('help-btn');
+
+    // Проверяем, играл ли пользователь раньше
+    const hasPlayed = localStorage.getItem('solitaire-played');
+
+    // Если зашел впервые — показываем правила сразу
+    if (!hasPlayed) {
+        overlay.classList.remove('hidden');
+    } else {
+        overlay.classList.add('hidden');
+    }
+
+    function closeModal() {
+        overlay.classList.add('hidden');
+        localStorage.setItem('solitaire-played', 'true');
+    }
+
+    // Закрытие по кнопкам
+    closeBtn.addEventListener('click', closeModal);
+    startBtn.addEventListener('click', closeModal);
+
+    // Открытие по кнопке "Правила"
+    helpBtn.addEventListener('click', () => {
+        overlay.classList.remove('hidden');
+    });
+});
