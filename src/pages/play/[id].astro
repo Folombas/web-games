@@ -40,9 +40,30 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   </div>
 
   <script is:inline>
-    document.getElementById('fullscreen-btn')?.addEventListener('click', () => {
-      const frame = document.getElementById('game-frame');
-      if (frame?.requestFullscreen) frame.requestFullscreen();
+    document.addEventListener('DOMContentLoaded', () => {
+      const iframe = document.getElementById('game-frame');
+      const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+      if (iframe) {
+        iframe.addEventListener('load', () => {
+          try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const style = doc.createElement('style');
+            // Скрываем лишнюю шапку и убираем отступы, НЕ удаляя элементы из DOM
+            style.innerHTML = `
+              .header, header, .back-btn, .game-header { display: none !important; }
+              body { margin: 0 !important; padding: 0 !important; height: 100vh; overflow: hidden; }
+            `;
+            doc.head.appendChild(style);
+          } catch (e) {}
+        });
+      }
+
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', () => {
+          if (iframe.requestFullscreen) iframe.requestFullscreen();
+        });
+      }
     });
   </script>
 </Layout>
