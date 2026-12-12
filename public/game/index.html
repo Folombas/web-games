@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrono-Craft</title>
+    <style>
+        body { margin: 0; padding: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
+        .info { position: fixed; bottom: 20px; color: #64748b; font-family: sans-serif; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    <p class="info">Управление: A/D (движение), Space (прыжок)</p>
+
+    <!-- Phaser через CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+
+    <!-- Весь игровой код прямо здесь, никаких сборщиков -->
+    <script>
+        window.addEventListener('load', () => {
+            console.log('Initializing Phaser...');
+
+            class PreloadScene extends Phaser.Scene {
+                constructor() { super('PreloadScene'); }
+                create() {
+                    console.log('PreloadScene started');
+                    const pG = this.make.graphics({ x: 0, y: 0 });
+                    pG.fillStyle(0x3b82f6, 1);
+                    pG.fillRect(0, 0, 32, 48);
+                    pG.generateTexture('player', 32, 48);
+                    pG.destroy();
+
+                    const plG = this.make.graphics({ x: 0, y: 0 });
+                    plG.fillStyle(0x475569, 1);
+                    plG.fillRect(0, 0, 400, 32);
+                    plG.generateTexture('platform', 400, 32);
+                    plG.destroy();
+                    this.scene.start('GameScene');
+                }
+            }
+
+            class GameScene extends Phaser.Scene {
+                constructor() { super('GameScene'); }
+                create() {
+                    console.log('GameScene started');
+                    this.cameras.main.setBackgroundColor('#2e1a47');
+                    
+                    this.platforms = this.physics.add.staticGroup();
+                    this.platforms.create(640, 700, 'platform').setScale(2).refreshBody();
+                    this.platforms.create(300, 500, 'platform').refreshBody();
+                    this.platforms.create(900, 400, 'platform').refreshBody();
+
+                    this.player = this.physics.add.sprite(100, 600, 'player');
+                    this.player.setBounce(0.2);
+                    this.player.setCollideWorldBounds(true);
+                    this.player.setDragX(1000);
+                    this.physics.add.collider(this.player, this.platforms);
+
+                    this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+                    this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+                    this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+                    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+                    this.add.text(20, 20, 'Chrono-Craft Prototype', { fontSize: '24px', color: '#ffffff' });
+                }
+                update() {
+                    if (this.keyA.isDown) this.player.setVelocityX(-300);
+                    else if (this.keyD.isDown) this.player.setVelocityX(300);
+                    if ((this.keyW.isDown || this.keySpace.isDown) && this.player.body.blocked.down) this.player.setVelocityY(-600);
+                }
+            }
+
+            new Phaser.Game({
+                type: Phaser.AUTO,
+                width: 1280,
+                height: 720,
+                parent: 'game-container',
+                backgroundColor: '#1a1a2e',
+                scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+                physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
+                scene: [PreloadScene, GameScene]
+            });
+            console.log('Phaser Game Initialized!');
+        });
+    </script>
+</body>
+</html>
