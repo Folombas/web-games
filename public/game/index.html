@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chrono-Craft</title>
     <style>
-        body { margin: 0; padding: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        body { margin: 0; padding: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: sans-serif; }
         #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
-        .info { position: fixed; bottom: 20px; color: #64748b; font-family: sans-serif; font-size: 14px; }
+        .info { position: fixed; bottom: 20px; color: #64748b; font-size: 14px; }
     </style>
 </head>
 <body>
     <div id="game-container"></div>
-    <p class="info">Управление: A/D (движение), Space (прыжок)</p>
+    <p class="info">Управление: A/D (движение), Space (прыжок). Собирай монеты!</p>
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 
@@ -23,45 +23,92 @@
             class PreloadScene extends Phaser.Scene {
                 constructor() { super('PreloadScene'); }
                 create() {
-                    console.log('PreloadScene started');
+                    // 1. Текстура игрока
                     const pG = this.make.graphics({ x: 0, y: 0 });
                     pG.fillStyle(0x3b82f6, 1);
                     pG.fillRect(0, 0, 32, 48);
                     pG.generateTexture('player', 32, 48);
                     pG.destroy();
 
+                    // 2. Текстура платформы
                     const plG = this.make.graphics({ x: 0, y: 0 });
                     plG.fillStyle(0x475569, 1);
                     plG.fillRect(0, 0, 400, 32);
                     plG.generateTexture('platform', 400, 32);
                     plG.destroy();
+
+                    // 3. Текстура монетки (желтый круг)
+                    const coinG = this.make.graphics({ x: 0, y: 0 });
+                    coinG.fillStyle(0xffd700, 1);
+                    coinG.fillCircle(10, 10, 10);
+                    coinG.generateTexture('coin', 20, 20);
+                    coinG.destroy();
+
                     this.scene.start('GameScene');
                 }
             }
 
             class GameScene extends Phaser.Scene {
                 constructor() { super('GameScene'); }
+                
                 create() {
                     console.log('GameScene started');
                     this.cameras.main.setBackgroundColor('#2e1a47');
                     
+                    // Инициализация счета
+                    this.score = 0;
+                    this.scoreText = this.add.text(20, 20, 'Счет: 0', { fontSize: '24px', color: '#fbbf24', fontStyle: 'bold' });
+
+                    // Платформы
                     this.platforms = this.physics.add.staticGroup();
                     this.platforms.create(640, 700, 'platform').setScale(2).refreshBody();
                     this.platforms.create(300, 500, 'platform').refreshBody();
                     this.platforms.create(900, 400, 'platform').refreshBody();
 
+                    // Игрок
                     this.player = this.physics.add.sprite(100, 600, 'player');
                     this.player.setBounce(0.2);
                     this.player.setCollideWorldBounds(true);
                     this.player.setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
 
+                    // Группа для монет
+                    this.coins = this.physics.add.group();
+                    
+                    // Создаем монеты (расставляем их на платформах и в воздухе)
+                    this.coins.create(200, 650, 'coin');
+                    this.coins.create(400, 650, 'coin');
+                    this.coins.create(300, 450, 'coin');
+                    this.coins.create(900, 350, 'coin');
+                    this.coins.create(1000, 350, 'coin');
+                    this.coins.create(640, 600, 'coin'); // Парит в воздухе
+
+                    // Включаем гравитацию для монет, чтобы они падали на платформы
+                    this.coins.children.iterate((coin) => {
+                        coin.body.setAllowGravity(false); // Пусть висят в воздухе
+                        coin.body.setCircle(10); // Хитбокс круглый
+                    });
+
+                    // Физика: игрок касается монеты
+                    this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
+
+                    // Управление
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
                     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-                    this.add.text(20, 20, 'Chrono-Craft Prototype', { fontSize: '24px', color: '#ffffff' });
                 }
+
+                collectCoin(player, coin) {
+                    // Удаляем монету
+                    coin.destroy();
+                    // Увеличиваем счет
+                    this.score += 10;
+                    this.scoreText.setText('Счет: ' + this.score);
+                    // Визуальный отклик (эффект)
+                    this.cameras.main.flash(100, 255, 215, 0, false); 
+                }
+
                 update() {
                     if (this.keyA.isDown) this.player.setVelocityX(-300);
                     else if (this.keyD.isDown) this.player.setVelocityX(300);
@@ -79,7 +126,6 @@
                 physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
                 scene: [PreloadScene, GameScene]
             });
-            console.log('Phaser Game Initialized!');
         });
     </script>
 </body>
