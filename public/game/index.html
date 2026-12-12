@@ -21,7 +21,6 @@
             class PreloadScene extends Phaser.Scene {
                 constructor() { super('PreloadScene'); }
                 preload() {
-                    // Загружаем скачанные ассеты
                     this.load.image('sky', 'assets/Background/Sky.png');
                     this.load.image('grass', 'assets/Ground Grass/1.png');
                     this.load.image('player_sprite', 'assets/Character/STATIC.png');
@@ -29,30 +28,27 @@
                 }
                 create() {
                     // Создаем текстуру игрока из спрайта (масштабируем под хитбокс 32x48)
-                    const pG = this.add.sprite(0, 0, 'player_sprite').setVisible(false);
+                    // Используем add.sprite без добавления на сцену, чтобы избежать бага с RenderTexture
+                    const pG = new Phaser.GameObjects.Sprite(this, 0, 0, 'player_sprite');
                     const rt = this.add.renderTexture(0, 0, 32, 48).setVisible(false);
                     rt.draw(pG, 0, 0);
                     rt.saveTexture('player');
                     rt.destroy();
-                    pG.destroy();
 
-                    // Создаем монету (желтый круг, так как монеты не скачали)
+                    // Монета
                     const coinG = this.make.graphics({ x: 0, y: 0 });
                     coinG.fillStyle(0xffd700, 1);
                     coinG.fillCircle(10, 10, 10);
                     coinG.generateTexture('coin', 20, 20);
                     coinG.destroy();
 
-                    // Лестница (коричневая)
+                    // Лестница
                     const ladderG = this.make.graphics({ x: 0, y: 0 });
                     ladderG.fillStyle(0x8b4513, 1);
                     ladderG.fillRect(0, 0, 30, 200);
                     ladderG.lineStyle(2, 0xd2b48c, 1);
                     for (let i = 10; i < 200; i += 20) {
-                        ladderG.beginPath();
-                        ladderG.moveTo(0, i);
-                        ladderG.lineTo(30, i);
-                        ladderG.strokePath();
+                        ladderG.beginPath(); ladderG.moveTo(0, i); ladderG.lineTo(30, i); ladderG.strokePath();
                     }
                     ladderG.generateTexture('ladder', 30, 200);
                     ladderG.destroy();
@@ -65,53 +61,39 @@
                 constructor() { super('GameScene'); }
                 
                 create() {
-                    // 1. Небо на заднем фоне
                     this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(1280, 720);
 
                     this.score = 0;
                     this.health = 100;
 
-                    // Интерфейс
                     this.scoreText = this.add.text(20, 20, 'Счет: 0', { fontSize: '24px', color: '#fbbf24', fontStyle: 'bold', stroke: '#000', strokeThickness: 4 });
                     this.healthText = this.add.text(20, 60, 'Здоровье: 100', { fontSize: '24px', color: '#ef4444', fontStyle: 'bold', stroke: '#000', strokeThickness: 4 });
 
-                    // 2. Платформы (из травы)
                     this.platforms = this.physics.add.staticGroup();
-                    // Используем setDisplaySize, чтобы трава растянулась в длину
                     this.platforms.create(640, 700, 'grass').setDisplaySize(800, 64).refreshBody();
                     this.platforms.create(300, 500, 'grass').setDisplaySize(400, 64).refreshBody();
                     this.platforms.create(900, 400, 'grass').setDisplaySize(400, 64).refreshBody();
 
-                    // Лестница
                     this.ladders = this.physics.add.staticGroup();
                     this.ladders.create(250, 600, 'ladder').refreshBody();
                     this.ladderZone = this.add.zone(250, 600, 40, 200);
                     this.physics.add.existing(this.ladderZone, true);
 
-                    // Лифт
                     this.elevator = this.physics.add.image(800, 550, 'grass').setImmovable(true);
                     this.elevator.body.allowGravity = false;
-                    this.elevator.setDisplaySize(200, 32); // Маленькая платформа
+                    this.elevator.setDisplaySize(200, 32);
                     this.tweens.add({
-                        targets: this.elevator,
-                        y: 300,
-                        duration: 2000,
-                        yoyo: true,
-                        repeat: -1,
-                        ease: 'Sine.easeInOut'
+                        targets: this.elevator, y: 300, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
                     });
 
-                    // Игрок
                     this.player = this.physics.add.sprite(100, 600, 'player');
-                    // Уменьшаем хитбокс, чтобы он был чуть меньше спрайта (для удобства)
-                    this.player.body.setSize(20, 40).setOffset(6, 8);
+                    this.player.setScale(0.5); // Если спрайт маленький, можно увеличить до 1 или 2
                     this.player.setBounce(0.2);
                     this.player.setCollideWorldBounds(true);
                     this.player.setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
                     this.physics.add.collider(this.player, this.elevator);
 
-                    // Монеты
                     this.coins = this.physics.add.group();
                     this.coins.create(400, 650, 'coin');
                     this.coins.create(300, 450, 'coin');
@@ -121,27 +103,15 @@
                     this.coins.children.iterate((coin) => {
                         coin.body.setAllowGravity(false);
                         coin.body.setCircle(10);
-                        // Анимация парения
-                        this.tweens.add({
-                            targets: coin,
-                            y: coin.y - 10,
-                            duration: 1000,
-                            yoyo: true,
-                            repeat: -1,
-                            ease: 'Sine.easeInOut'
-                        });
+                        this.tweens.add({ targets: coin, y: coin.y - 10, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
                     });
                     this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
 
-                    // Яблоки
                     this.apples = this.physics.add.group();
-                    this.apples.create(500, 650, 'apple_sprite').setScale(0.5); // Уменьшаем яблоко
-                    this.apples.children.iterate((apple) => {
-                        apple.body.setAllowGravity(false);
-                    });
+                    this.apples.create(500, 650, 'apple_sprite').setScale(0.05);
+                    this.apples.children.iterate((apple) => { apple.body.setAllowGravity(false); });
                     this.physics.add.overlap(this.player, this.apples, this.collectApple, null, this);
 
-                    // Управление
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
@@ -170,29 +140,18 @@
                     const onGround = this.player.body.blocked.down;
                     const onLadder = this.physics.overlap(this.player, this.ladderZone);
 
-                    // Лестница
                     if (onLadder) {
                         this.player.body.setAllowGravity(false);
                         this.player.setVelocityY(0);
-                        if (this.keyW.isDown) {
-                            this.player.setVelocityY(-250);
-                        } else if (this.keyS.isDown) {
-                            this.player.setVelocityY(250);
-                        }
+                        if (this.keyW.isDown) { this.player.setVelocityY(-250); } 
+                        else if (this.keyS.isDown) { this.player.setVelocityY(250); }
                     } else {
                         this.player.body.setAllowGravity(true);
                     }
 
-                    // Ходьба
-                    if (this.keyA.isDown) {
-                        this.player.setVelocityX(-300);
-                        this.player.setFlipX(true);
-                    } else if (this.keyD.isDown) {
-                        this.player.setVelocityX(300);
-                        this.player.setFlipX(false);
-                    }
+                    if (this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); } 
+                    else if (this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
 
-                    // Прыжки
                     if (onGround) {
                         this.jumps = 0;
                         this.coyoteTime = 10;
@@ -218,10 +177,7 @@
             }
 
             new Phaser.Game({
-                type: Phaser.AUTO,
-                width: 1280,
-                height: 720,
-                parent: 'game-container',
+                type: Phaser.AUTO, width: 1280, height: 720, parent: 'game-container',
                 backgroundColor: '#1a1a2e',
                 scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
                 physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
