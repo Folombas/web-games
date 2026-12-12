@@ -10,7 +10,6 @@
     <style>
         body { margin: 0; padding: 0; background: #0f111a; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
         #game-container { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
-        /* Убираем полосы прокрутки */
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
@@ -24,7 +23,6 @@
             class MenuScene extends Phaser.Scene {
                 constructor() { super('MenuScene'); }
                 create() {
-                    // Центрируем меню в зависимости от размера окна
                     const cx = this.scale.width / 2;
                     const cy = this.scale.height / 2;
 
@@ -65,112 +63,113 @@
                 constructor() { super('MainScene'); }
 
                 create() {
-                    // 1. Настройка мира
                     const W = this.scale.width;
                     const H = this.scale.height;
-                    this.physics.world.setBounds(0, 0, W, H);
-
-                    // 2. Генерация текстур
+                    
+                    // 1. Генерация текстур
                     const g = this.make.graphics({x:0, y:0, add:false});
                     g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('grass', 400, 32); g.clear();
                     g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48); g.generateTexture('player', 32, 48); g.clear();
                     g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
-                    g.fillStyle(0xFFFFFF, 0.8); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.clear();
+                    g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.clear();
                     g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); g.generateTexture('tree', 80, 150); g.destroy();
 
-                    // 3. Небо (градиентный фон)
-                    this.cameras.main.setBackgroundColor('#87CEEB');
-
-                    // 4. Солнце и его путь (дуга)
-                    // Создаем текстуру солнца с бликом
+                    // Текстура солнца с мягким свечением
                     const sunG = this.make.graphics({x:0, y:0, add:false});
-                    sunG.fillStyle(0xFFFF00, 1); sunG.fillCircle(60, 60, 60);
-                    sunG.fillStyle(0xFFFFFF, 0.5); sunG.fillCircle(60, 60, 40); // Блик
+                    sunG.fillStyle(0xFFFF00, 0.3); sunG.fillCircle(60, 60, 60);
+                    sunG.fillStyle(0xFFFF00, 1); sunG.fillCircle(60, 60, 40);
                     sunG.generateTexture('sun', 120, 120); sunG.destroy();
 
-                    this.sun = this.add.image(-100, H, 'sun');
-                    this.sun.setScale(0.8);
+                    this.cameras.main.setBackgroundColor('#87CEEB');
 
-                    // Анимация солнца по дуге
-                    this.sunTween = this.tweens.add({
-                        targets: this.sun,
-                        x: W + 100,
-                        duration: 40000, // 40 секунд на полный круг
-                        repeat: -1,
-                        onUpdate: (tween) => {
-                            const progress = tween.progress;
-                            // Движение по дуге (синусоида)
-                            this.sun.x = -100 + (W + 200) * progress;
-                            this.sun.y = H - 100 - Math.sin(progress * Math.PI) * (H - 300);
-                            
-                            // Изменение цвета неба (от рассвета к закату)
-                            const color = Phaser.Display.Color.Interpolate.ColorWithColor(
-                                new Phaser.Display.Color(255, 150, 100), // Рассвет (оранжевый)
-                                new Phaser.Display.Color(135, 206, 235), // День (голубой)
-                                100, progress * 100
-                            );
-                            this.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(color.r, color.g, color.b));
-                        }
-                    });
-
-                    // 5. Облака (плывут)
-                    for(let i=0; i<5; i++) {
-                        let c = this.add.image(Math.random() * W, Math.random() * (H/2) + 50, 'cloud').setScale(0.5 + Math.random()).setAlpha(0.6);
-                        this.tweens.add({
-                            targets: c,
-                            x: W + 200,
-                            duration: 20000 + Math.random() * 20000,
-                            repeat: -1,
-                            onRepeat: () => { c.x = -200; c.y = Math.random() * (H/2) + 50; }
-                        });
-                    }
-
-                    // 6. Платформы, Дерево, Игрок
+                    // 2. Земля и платформы (аккуратные)
                     this.platforms = this.physics.add.staticGroup();
-                    this.platforms.create(W/2, H - 40, 'grass').setScale(2, 1.5).refreshBody();
-                    this.platforms.create(W/4, H - 200, 'grass').setScale(1.2, 1).refreshBody();
-                    this.platforms.create(W*0.75, H - 300, 'grass').setScale(1.2, 1).refreshBody();
+                    // Основная земля на всю ширину экрана
+                    this.platforms.create(W/2, H - 20, 'grass').setDisplaySize(W, 40).refreshBody();
+                    // Парящие платформы
+                    this.platforms.create(W/4, H - 200, 'grass').setDisplaySize(300, 32).refreshBody();
+                    this.platforms.create(W*0.75, H - 300, 'grass').setDisplaySize(300, 32).refreshBody();
 
-                    this.add.image(150, H - 160, 'tree').setOrigin(0.5, 1);
-                    
+                    this.add.image(120, H - 40, 'tree').setOrigin(0.5, 1);
+
+                    // 3. Игрок
                     this.player = this.physics.add.sprite(100, H - 100, 'player');
                     this.player.setBounce(0.1).setCollideWorldBounds(true).setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
 
-                    // 7. Тени (система фейковых теней)
-                    this.shadows = this.add.group();
-                    const createShadow = (x, y, width) => {
-                        const shadow = this.add.ellipse(x, y, width, width * 0.3, 0x000000, 0.3);
-                        this.shadows.add(shadow);
-                        return shadow;
-                    };
-                    
-                    this.playerShadow = createShadow(100, H - 74, 40);
-                    this.treeShadow = createShadow(150, H - 158, 60);
-                    // Тени для платформ
-                    this.platforms.children.iterate(p => { createShadow(p.x, p.y + 16, p.displayWidth); });
+                    // 4. Облака (плывут)
+                    for(let i=0; i<4; i++) {
+                        let c = this.add.image(Math.random() * W, Math.random() * (H/3) + 50, 'cloud').setScale(0.5 + Math.random()).setAlpha(0.7);
+                        this.tweens.add({
+                            targets: c,
+                            x: W + 200,
+                            duration: 30000 + Math.random() * 20000,
+                            repeat: -1,
+                            onRepeat: () => { c.x = -200; c.y = Math.random() * (H/3) + 50; }
+                        });
+                    }
 
-                    // 8. Интерфейс (привязан к краям окна)
-                    this.uiText = this.add.text(20, 20, 'Здоровье: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
-                    const menuBtn = this.add.text(W - 120, 20, 'В МЕНЮ', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
+                    // 5. Тени (аккуратные, только у игрока и дерева)
+                    this.playerShadow = this.add.ellipse(this.player.x, this.player.y + 24, 30, 10, 0x000000, 0.3);
+                    this.treeShadow = this.add.ellipse(120, H - 38, 40, 12, 0x000000, 0.3);
+
+                    // 6. Солнце и цикл дня/ночи
+                    this.sun = this.add.image(-100, H, 'sun');
+                    
+                    // Солнце движется по дуге
+                    this.tweens.addCounter({
+                        from: 0, to: 1,
+                        duration: 40000, // 40 секунд на полный цикл
+                        repeat: -1,
+                        onUpdate: (tween) => {
+                            const t = tween.getValue();
+                            const startX = -100;
+                            const endX = W + 100;
+                            const x = startX + (endX - startX) * t;
+                            const y = H - 80 - Math.sin(t * Math.PI) * (H - 200);
+                            
+                            this.sun.setPosition(x, y);
+
+                            // Изменение цвета неба (от рассвета к дню и обратно)
+                            let color;
+                            if (t < 0.5) {
+                                const p = t * 2;
+                                color = Phaser.Display.Color.Interpolate.ColorWithColor(
+                                    new Phaser.Display.Color(255, 140, 0), // Рассвет (оранжевый)
+                                    new Phaser.Display.Color(135, 206, 235), // День (голубой)
+                                    100, p * 100
+                                );
+                            } else {
+                                const p = (t - 0.5) * 2;
+                                color = Phaser.Display.Color.Interpolate.ColorWithColor(
+                                    new Phaser.Display.Color(135, 206, 235), // День
+                                    new Phaser.Display.Color(255, 140, 0), // Закат
+                                    100, p * 100
+                                );
+                            }
+                            this.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(color.r, color.g, color.b));
+
+                            // Смещение теней в зависимости от солнца
+                            const shadowOffset = (x - W / 2) * 0.1;
+                            this.playerShadow.x = this.player.x + shadowOffset;
+                            this.treeShadow.x = 120 + shadowOffset;
+                        }
+                    });
+
+                    // 7. Интерфейс
+                    this.add.text(20, 20, 'Здоровье: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
+                    this.add.text(W - 120, 20, 'В МЕНЮ', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
                         .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('MenuScene'));
 
-                    // 9. Управление
+                    // 8. Управление
                     this.cursors = this.input.keyboard.createCursorKeys();
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
                     this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-
-                    // 10. Обновление при изменении размера окна
-                    this.scale.on('resize', (gameSize) => {
-                        this.physics.world.setBounds(0, 0, gameSize.width, gameSize.height);
-                        menuBtn.setPosition(gameSize.width - 120, 20);
-                    });
                 }
 
                 update() {
-                    // Движение игрока
                     if (this.cursors.left.isDown || this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); } 
                     else if (this.cursors.right.isDown || this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); } 
                     else { this.player.setVelocityX(0); }
@@ -178,20 +177,6 @@
                     if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.blocked.down) {
                         this.player.setVelocityY(-600);
                     }
-
-                    // ДИНАМИЧЕСКИЕ ТЕНИ
-                    // Смещение тени зависит от положения солнца (если солнце слева - тень справа)
-                    const sunOffset = (this.sun.x - this.scale.width / 2) * 0.15;
-                    
-                    this.playerShadow.x = this.player.x + sunOffset;
-                    this.playerShadow.y = this.player.y + 26;
-                    
-                    this.treeShadow.x = 150 + sunOffset;
-                    
-                    // Изменение размера тени в зависимости от высоты солнца (полдень - самая короткая тень)
-                    const sunHeightFactor = 1 + (Math.abs(this.sun.y - (this.scale.height / 2)) / this.scale.height);
-                    this.playerShadow.setScale(sunHeightFactor, 1);
-                    this.treeShadow.setScale(sunHeightFactor, 1);
                 }
             }
 
@@ -202,7 +187,7 @@
                 parent: 'game-container',
                 backgroundColor: '#87CEEB',
                 scale: {
-                    mode: Phaser.Scale.RESIZE, // Игра растягивается на всё окно
+                    mode: Phaser.Scale.RESIZE,
                     autoCenter: Phaser.Scale.CENTER_BOTH
                 },
                 physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
