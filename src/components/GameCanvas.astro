@@ -1,18 +1,14 @@
 ---
 import '../styles/global.css';
 ---
-
 <div class="w-full h-screen bg-[#0f111a] flex flex-col items-center justify-center p-4">
   <div class="w-full max-w-6xl shadow-2xl rounded-2xl overflow-hidden border border-slate-700">
     <div id="game-container" class="w-full aspect-video bg-black relative"></div>
   </div>
-  <p class="text-slate-500 mt-4 text-sm">Управление: A/D (движение), Space (прыжок).</p>
+  <p class="text-slate-500 mt-4 text-sm">A/D - ходьба, Space - прыжок</p>
 </div>
 
-<!-- Подключаем Phaser через CDN (не дает Vite зависнуть) -->
 <script is:inline src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-
-<!-- Наш скрипт, который запускает игру -->
 <script>
-  import '../game/main.ts';
+  import '../game/main.js';
 </script>

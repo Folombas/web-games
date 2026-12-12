@@ -1,13 +1,4 @@
-declare const Phaser: any;
-
 export class GameScene extends Phaser.Scene {
-  private player!: any;
-  private platforms!: any;
-  private keyA!: any;
-  private keyD!: any;
-  private keyW!: any;
-  private keySpace!: any;
-
   constructor() {
     super('GameScene');
   }
@@ -28,10 +19,10 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.collider(this.player, this.platforms);
 
-    this.keyA = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-    this.keyD = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keyW = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-    this.keySpace = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+    this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+    this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 
     this.add.text(20, 20, 'Chrono-Craft Prototype', { fontSize: '24px', color: '#ffffff' });
   }
@@ -43,7 +34,7 @@ export class GameScene extends Phaser.Scene {
       this.player.setVelocityX(300);
     }
 
-    if ((this.keyW.isDown || this.keySpace.isDown) && this.player.body!.blocked.down) {
+    if ((this.keyW.isDown || this.keySpace.isDown) && this.player.body.blocked.down) {
       this.player.setVelocityY(-600);
     }
   }
