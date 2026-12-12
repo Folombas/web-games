@@ -2,187 +2,131 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chrono-Craft</title>
     <style>
-        body { margin: 0; padding: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: sans-serif; }
-        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
-        .info { position: fixed; bottom: 20px; color: #64748b; font-size: 14px; }
+        body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; color: white; }
+        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
+        #error-msg { position: absolute; top: 50%; text-align: center; color: #ef4444; }
     </style>
 </head>
 <body>
     <div id="game-container"></div>
-    <p class="info">A/D (ходьба), Space (прыжок), W/S (лестница). Собирай монеты и яблоки!</p>
-
+    <div id="error-msg"></div>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-
     <script>
-        window.addEventListener('load', () => {
-            class PreloadScene extends Phaser.Scene {
-                constructor() { super('PreloadScene'); }
-                preload() {
-                    this.load.image('sky', 'assets/Background/Sky.png');
-                    this.load.image('grass', 'assets/Ground Grass/1.png');
-                    this.load.image('player_sprite', 'assets/Character/STATIC.png');
-                    this.load.image('apple_sprite', 'assets/apple.png');
-                }
-                create() {
-                    // Создаем текстуру игрока из спрайта (масштабируем под хитбокс 32x48)
-                    // Используем add.sprite без добавления на сцену, чтобы избежать бага с RenderTexture
-                    const pG = new Phaser.GameObjects.Sprite(this, 0, 0, 'player_sprite');
-                    const rt = this.add.renderTexture(0, 0, 32, 48).setVisible(false);
-                    rt.draw(pG, 0, 0);
-                    rt.saveTexture('player');
-                    rt.destroy();
-
-                    // Монета
-                    const coinG = this.make.graphics({ x: 0, y: 0 });
-                    coinG.fillStyle(0xffd700, 1);
-                    coinG.fillCircle(10, 10, 10);
-                    coinG.generateTexture('coin', 20, 20);
-                    coinG.destroy();
-
-                    // Лестница
-                    const ladderG = this.make.graphics({ x: 0, y: 0 });
-                    ladderG.fillStyle(0x8b4513, 1);
-                    ladderG.fillRect(0, 0, 30, 200);
-                    ladderG.lineStyle(2, 0xd2b48c, 1);
-                    for (let i = 10; i < 200; i += 20) {
-                        ladderG.beginPath(); ladderG.moveTo(0, i); ladderG.lineTo(30, i); ladderG.strokePath();
-                    }
-                    ladderG.generateTexture('ladder', 30, 200);
-                    ladderG.destroy();
-
-                    this.scene.start('GameScene');
-                }
+        window.addEventListener('load', function() {
+            if (typeof Phaser === 'undefined') {
+                document.getElementById('error-msg').innerText = 'Ошибка: Phaser не загрузился с CDN. Проверьте интернет.';
+                return;
             }
 
-            class GameScene extends Phaser.Scene {
-                constructor() { super('GameScene'); }
-                
-                create() {
-                    this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(1280, 720);
-
-                    this.score = 0;
-                    this.health = 100;
-
-                    this.scoreText = this.add.text(20, 20, 'Счет: 0', { fontSize: '24px', color: '#fbbf24', fontStyle: 'bold', stroke: '#000', strokeThickness: 4 });
-                    this.healthText = this.add.text(20, 60, 'Здоровье: 100', { fontSize: '24px', color: '#ef4444', fontStyle: 'bold', stroke: '#000', strokeThickness: 4 });
-
-                    this.platforms = this.physics.add.staticGroup();
-                    this.platforms.create(640, 700, 'grass').setDisplaySize(800, 64).refreshBody();
-                    this.platforms.create(300, 500, 'grass').setDisplaySize(400, 64).refreshBody();
-                    this.platforms.create(900, 400, 'grass').setDisplaySize(400, 64).refreshBody();
-
-                    this.ladders = this.physics.add.staticGroup();
-                    this.ladders.create(250, 600, 'ladder').refreshBody();
-                    this.ladderZone = this.add.zone(250, 600, 40, 200);
-                    this.physics.add.existing(this.ladderZone, true);
-
-                    this.elevator = this.physics.add.image(800, 550, 'grass').setImmovable(true);
-                    this.elevator.body.allowGravity = false;
-                    this.elevator.setDisplaySize(200, 32);
-                    this.tweens.add({
-                        targets: this.elevator, y: 300, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-                    });
-
-                    this.player = this.physics.add.sprite(100, 600, 'player');
-                    this.player.setScale(0.5); // Если спрайт маленький, можно увеличить до 1 или 2
-                    this.player.setBounce(0.2);
-                    this.player.setCollideWorldBounds(true);
-                    this.player.setDragX(1000);
-                    this.physics.add.collider(this.player, this.platforms);
-                    this.physics.add.collider(this.player, this.elevator);
-
-                    this.coins = this.physics.add.group();
-                    this.coins.create(400, 650, 'coin');
-                    this.coins.create(300, 450, 'coin');
-                    this.coins.create(900, 350, 'coin');
-                    this.coins.create(1000, 350, 'coin');
-                    this.coins.create(640, 600, 'coin');
-                    this.coins.children.iterate((coin) => {
-                        coin.body.setAllowGravity(false);
-                        coin.body.setCircle(10);
-                        this.tweens.add({ targets: coin, y: coin.y - 10, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-                    });
-                    this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
-
-                    this.apples = this.physics.add.group();
-                    this.apples.create(500, 650, 'apple_sprite').setScale(0.05);
-                    this.apples.children.iterate((apple) => { apple.body.setAllowGravity(false); });
-                    this.physics.add.overlap(this.player, this.apples, this.collectApple, null, this);
-
-                    this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-                    this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-                    this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-                    this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-                    this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-
-                    this.jumps = 0;
-                    this.coyoteTime = 0;
-                }
-
-                collectCoin(player, coin) {
-                    coin.destroy();
-                    this.score += 10;
-                    this.scoreText.setText('Счет: ' + this.score);
-                    this.cameras.main.flash(100, 255, 215, 0, false);
-                }
-
-                collectApple(player, apple) {
-                    apple.destroy();
-                    this.health = Math.min(100, this.health + 20);
-                    this.healthText.setText('Здоровье: ' + this.health);
-                    this.cameras.main.flash(200, 0, 255, 0, false);
-                }
-
-                update() {
-                    const onGround = this.player.body.blocked.down;
-                    const onLadder = this.physics.overlap(this.player, this.ladderZone);
-
-                    if (onLadder) {
-                        this.player.body.setAllowGravity(false);
-                        this.player.setVelocityY(0);
-                        if (this.keyW.isDown) { this.player.setVelocityY(-250); } 
-                        else if (this.keyS.isDown) { this.player.setVelocityY(250); }
-                    } else {
-                        this.player.body.setAllowGravity(true);
-                    }
-
-                    if (this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); } 
-                    else if (this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
-
-                    if (onGround) {
-                        this.jumps = 0;
-                        this.coyoteTime = 10;
-                    } else {
-                        if (this.coyoteTime > 0) this.coyoteTime--;
-                    }
-
-                    if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyW)) {
-                        if (onGround || this.coyoteTime > 0) {
-                            this.player.setVelocityY(-600);
-                            this.jumps = 1;
-                            this.coyoteTime = 0;
-                        } else if (this.jumps < 2 && !onLadder) {
-                            this.player.setVelocityY(-500);
-                            this.jumps = 2;
-                            this.cameras.main.shake(100, 0.005);
-                        } else if (onLadder) {
-                            this.player.body.setAllowGravity(true);
-                            this.player.setVelocityY(-500);
-                        }
-                    }
-                }
-            }
-
-            new Phaser.Game({
-                type: Phaser.AUTO, width: 1280, height: 720, parent: 'game-container',
+            var config = {
+                type: Phaser.AUTO,
+                width: 1280,
+                height: 720,
+                parent: 'game-container',
                 backgroundColor: '#1a1a2e',
-                scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
                 physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
-                scene: [PreloadScene, GameScene]
-            });
+                scene: {
+                    preload: preload,
+                    create: create,
+                    update: update
+                }
+            };
+
+            var player;
+            var cursors;
+            var platforms;
+            var coins;
+            var score = 0;
+            var scoreText;
+
+            var game = new Phaser.Game(config);
+
+            function preload() {
+                // Пытаемся загрузить картинки. Если их нет, игра все равно запустится.
+                this.load.image('player_img', 'assets/Character/STATIC.png');
+                this.load.image('grass_img', 'assets/Ground Grass/1.png');
+                this.load.image('sky_img', 'assets/Background/Sky.png');
+            }
+
+            function create() {
+                // 1. Небо (если загрузилось) или просто цвет
+                if (this.textures.exists('sky_img')) {
+                    this.add.image(0, 0, 'sky_img').setOrigin(0).setDisplaySize(1280, 720);
+                }
+
+                // 2. Игрок
+                if (this.textures.exists('player_img')) {
+                    player = this.physics.add.sprite(100, 600, 'player_img').setScale(0.5);
+                } else {
+                    // Если картинки нет, создаем синий квадрат
+                    var g = this.make.graphics({x:0,y:0});
+                    g.fillStyle(0x3b82f6, 1);
+                    g.fillRect(0, 0, 32, 48);
+                    g.generateTexture('player_temp', 32, 48);
+                    g.destroy();
+                    player = this.physics.add.sprite(100, 600, 'player_temp');
+                }
+                player.setBounce(0.2).setCollideWorldBounds(true).setDragX(1000);
+
+                // 3. Платформы
+                platforms = this.physics.add.staticGroup();
+                if (this.textures.exists('grass_img')) {
+                    platforms.create(640, 700, 'grass_img').setDisplaySize(800, 64).refreshBody();
+                    platforms.create(300, 500, 'grass_img').setDisplaySize(400, 64).refreshBody();
+                } else {
+                    var pg = this.make.graphics({x:0,y:0});
+                    pg.fillStyle(0x475569, 1);
+                    pg.fillRect(0, 0, 400, 32);
+                    pg.generateTexture('plat_temp', 400, 32);
+                    pg.destroy();
+                    platforms.create(640, 700, 'plat_temp').setScale(2).refreshBody();
+                    platforms.create(300, 500, 'plat_temp').refreshBody();
+                }
+                this.physics.add.collider(player, platforms);
+
+                // 4. Монеты
+                coins = this.physics.add.group();
+                for (var i = 0; i < 5; i++) {
+                    var c = coins.create(200 + i*200, 500, null);
+                    c.body.setAllowGravity(false);
+                    c.body.setCircle(10);
+                    // Просто рисуем желтый круг на монете
+                    var cg = this.make.graphics({x:0,y:0});
+                    cg.fillStyle(0xffd700, 1);
+                    cg.fillCircle(10, 10, 10);
+                    cg.generateTexture('coin_img', 20, 20);
+                    cg.destroy();
+                    c.setTexture('coin_img');
+                }
+
+                this.physics.add.overlap(player, coins, function(p, c) {
+                    c.destroy();
+                    score += 10;
+                    scoreText.setText('Счет: ' + score);
+                });
+
+                // 5. Интерфейс
+                scoreText = this.add.text(20, 20, 'Счет: 0', { fontSize: '24px', color: '#fff', stroke: '#000', strokeThickness: 4 });
+
+                // 6. Управление
+                cursors = this.input.keyboard.createCursorKeys();
+                this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+                this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+                this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+                this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+            }
+
+            function update() {
+                if (this.keyA.isDown) { player.setVelocityX(-300); player.setFlipX(true); }
+                else if (this.keyD.isDown) { player.setVelocityX(300); player.setFlipX(false); }
+                else { player.setVelocityX(0); }
+
+                if ((this.keySpace.isDown || this.keyW.isDown) && player.body.blocked.down) {
+                    player.setVelocityY(-600);
+                }
+            }
         });
     </script>
 </body>
