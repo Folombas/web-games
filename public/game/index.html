@@ -1,71 +1,88 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!DOCTYPE html lang="ru">
 <head>
     <meta charset="UTF-8">
     <title>Chrono-Craft</title>
     <style>
-        body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: sans-serif; }
-        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
+        body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
     </style>
 </head>
 <body>
     <div id="game-container"></div>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
     <script>
-        window.addEventListener('wait', () => {
-            class PreloadScene extends Phaser.Scene {
-                constructor() { super('PreloadScene'); }
+        window.addEventListener('load', () => {
+            class GameScene extends Phaser.Scene {
+                constructor() { super('GameScene'); }
                 preload() {
                     this.load.image('sky', 'assets/Background/Sky.png');
                     this.load.image('grass', 'assets/Ground Grass/1.png');
-                    this.load.image('player_sprite', 'assets/Character/STATIC.png');
-                    this.load.image('apple_sprite', 'assets/apple.png');
+                    this.load.image('player_img', 'assets/Character/STATIC.png');
+                    this.load.image('apple_img', 'assets/apple.png');
                 }
                 create() {
-                    if (!this.textures.exists('player_sprite')) {
-                        const pG = this.make.graphics(); pGfillStyle(0x3b82f6); pG.fillRect(0,0,32,48); pG.generateTexture('player_sprite',32,48); pG.destroy();
+                    if (this.textures.exists('sky')) {
+                        this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(1280, 720);
+                    } else {
+                        this.cameras.main.setBackgroundColor('#2e1a47');
                     }
-                    if (!this.textures.exists('grass')) {
-                        const pG = this.make.graphics(); pG.fillStyle(0x475569); pG.fillRect(0,0,400,32); pG.generateTexture('grass',400,32); pG.destroy();
-                    }
-                    this.scene.start('GameScene');
-                }
-            }
 
-            class GameScene extends Phaser.Scene {
-                constructor() { super('GameScene'); }
-                create() {
-                    this.score = 0;
-                    this.health = 100;
-                    if (this.textures.exists('sky')) this.add.tileSprite(640, 360, 1280, 720, 'sky').setAlpha(0.6);
-                    else this.cameras.main.setBackgroundColor('#2e1a47');
-                    this.scoreText = this.add.text(20, 20, 'Score: 0', { fontSize: '24px', color: '#fbbf24', stroke: '#000', strokeThickness: 4 });
-                    this.healthText = this.add.text(20, 60, 'Health: 100', { fontSize: '24px', color: '#ef4444', stroke: '#000', strokeThickness: 4 });
                     this.platforms = this.physics.add.staticGroup();
-                    this.platforms.create(640, 700, 'grass').setDisplaySize(800, 64).refreshBody();
-                    this.platforms.create(300, 500, 'grass').setDisplaySize(400, 64).refreshBody();
-                    this.platforms.create(900, 400, 'grass').setDisplaySize(400, 64).refreshBody();
-                    const ladderG = this.make.graphics(); ladderG.fillStyle(0x8b4513); ladderG.fillRect(0,0,30,200); ladderG.generateTexture('ladder',30,200); ladderG.destroy();
+                    if (this.textures.exists('grass')) {
+                        this.platforms.create(640, 700, 'grass').setDisplaySize(800, 64).refreshBody();
+                        this.platforms.create(300, 500, 'grass').setDisplaySize(400, 64).refreshBody();
+                        this.platforms.create(900, 400, 'grass').setDisplaySize(400, 64).refreshBody();
+                    } else {
+                        const pg = this.make.graphics({x:0,y:0}); pg.fillStyle(0x475569); pg.fillRect(0,0,400,32); pg.generateTexture('plat', 400, 32); pg.destroy();
+                        this.platforms.create(640, 700, 'plat').setScale(2).refreshBody();
+                        this.platforms.create(300, 500, 'plat').refreshBody();
+                        this.platforms.create(900, 400, 'plat').refreshBody();
+                    }
+
+                    const lg = this.make.graphics({x:0,y:0}); lg.fillStyle(0x8b4513); lg.fillRect(0,0,30,200); lg.lineStyle(2, 0xd2b48c);
+                    for(let i=10; i<200; i+=20) { lg.beginPath(); lg.moveTo(0,i); lg.lineTo(30,i); lg.strokePath(); }
+                    lg.generateTexture('ladder', 30, 200); lg.destroy();
                     this.ladders = this.physics.add.staticGroup();
                     this.ladders.create(250, 600, 'ladder').refreshBody();
                     this.ladderZone = this.add.zone(250, 600, 40, 200);
                     this.physics.add.existing(this.ladderZone, true);
-                    this.elevator = this.physics.add.image(800, 550, 'grass').setImmovable(true).setDisplaySize(200, 32);
+
+                    const tex = this.textures.exists('grass') ? 'grass' : 'plat';
+                    this.elevator = this.physics.add.image(800, 550, tex).setImmovable(true).setDisplaySize(200, 32);
                     this.elevator.body.allowGravity = false;
                     this.tweens.add({ targets: this.elevator, y: 300, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-                    this.player = this.physics.add.sprite(100, 600, 'player_sprite');
-                    this.player.body.setSize(20, 40).setOffset(6, 8);
+
+                    if (this.textures.exists('player_img')) {
+                        this.player = this.physics.add.sprite(100, 600, 'player_img').setScale(0.5);
+                    } else {
+                        const pG = this.make.graphics({x:0,y:0}); pG.fillStyle(0x3b82f6); pG.fillRect(0,0,32,48); pG.generateTexture('player_temp', 32, 48); pG.destroy();
+                        this.player = this.physics.add.sprite(100, 600, 'player_temp');
+                    }
                     this.player.setBounce(0.2).setCollideWorldBounds(true).dsetDragX(1000);
+                    this.player.body.setSize(20, 40).setOffset(6, 8);
+
                     this.physics.add.collider(this.player, this.platforms);
                     this.physics.add.collider(this.player, this.elevator);
+
+                    const cg = this.make.graphics({x:0,y:0}); cg.fillStyle(0xffd700); cg.fillCircle(10,10,10); cg.generateTexture('coin', 20, 20); cg.destroy();
                     this.coins = this.physics.add.group();
-                    const coinG = this.make.graphics(); coinG.fillStyle(0xffd700); coinG.fillCircle(10,10,10); coinG.generateTexture('coin',20,20); coinG.destroy();
-                    for(let i=0; i<5; i++) { let c = this.coins.create(200 + i*150, 450, 'coin'); c.body.setAllowGravity(false); c.body.setCircle(10); this.tweens.add({ targets: c, y: c.y - 20, duration: 1000, yoyo: true, repeat: -1 }); }
-                    this.physics.add.overlap(this.player, this.coins, (p, c) => { c.destroy(); this.score+=10; this.scoreText.setText('Score: '+this.score); this.cameras.main.flash(100, 255, 215, 0, false); });
+                    this.coins.create(400, 450, 'coin');
+                    this.coins.create(900, 350, 'coin');
+                    this.coins.children.iterate(c => { c.body.setAllowGravity(false); c.body.setCircle(10); });
+
                     this.apples = this.physics.add.group();
-                    let apple = this.apples.create(500, 650, this.textures.exists('apple_sprite') ? 'apple_sprite' : 'coin').setScale(0.1);
-                    apple.body.setAllowGravity(false);
-                    this.physics.add.overlap(this.player, this.apples, (p, a) => { a.destroy(); this.health=Math.min(100,this.health+20); this.healthText.setText('Health: '+this.health); this.cameras.main.flash(200, 0, 255, 0, false); });
+                    const appleTex = this.textures.exists('apple_img') ? 'apple_img' : 'coin';
+                    this.apples.create(500, 650, appleTex).setScale(this.textures.exists('apple_img') ? 0.05 : 1);
+                    this.apples.children.iterate(a => { a.body.setAllowGravity(false); });
+
+                    this.score = 0;
+                    this.health = 100;
+                    this.scoreText = this.add.text(20, 20, 'Cчет: 0', { fontSize: '24px', color: '#fbbf24', stroke: '#000', strokeThickness: 4 });
+                    this.healthText = this.add.text(20, 60, 'Здоровье: 100', { fontSize: '24px', color: '#ef4444', stroke: '#000', strokeThickness: 4 });
+
+                    this.physics.add.overlap(this.player, this.coins, (p, c) => { c.destroy(); this.score+=10; this.scoreText.setText('Счет: '+this.score); this.cameras.main.flash(100, 255, 215, 0, false); });
+                    this.physics.add.overlap(this.player, this.apples, (p, a) => { a.destroy(); this.health=Math.min(100, this.health+20); this.healthText.setText('Здоровье: '+this.health); this.cameras.main.flash(200, 0, 255, 0, false); });
+
                     this.keyA = this.input.keyboard.addKey('A');
                     this.keyD = this.input.keyboard.addKey('D');
                     this.keyW = this.input.keyboard.addKey('W');
@@ -75,19 +92,43 @@
                     this.coyoteTime = 0;
                 }
                 update() {
-                    let onGround = this.player.body.blocked.down;
-                    let onLadder = this.physics.overlap(this.player, this.ladderZone);
-                    if (onLadder) { this.player.body.setAllowGravity(false); this.player.setVelocityY(0); if (this.keyW.isDown) this.player.setVelocityY(-250); else if (this.keyS.isDown) this.player.setVelocityY(250); } else { this.player.body.setAllowGravity(true); }
-                    if (this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); } else if (this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
-                    if (onGround) { this.jumps = 0; this.coyoteTime = 10; } else { if (this.coyoteTime > 0) this.coyoteTime--; }
+                    const onGround = this.player.body.blocked.down;
+                    const onLadder = this.physics.overlap(this.player, this.ladderZone);
+
+                    if (onLadder) {
+                        this.player.body.setAllowGravity(false);
+                        this.player.setVelocityY(null);
+                        if (this.keyW.isDown) this.player.setVelocityY(-250);
+                        else if (this.keyS.isDown) this.player.setVelocityY(250);
+                    } else {
+                        this.player.body.setAllowGravity(true);
+                    }
+
+                    if (this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); }
+                    else if (this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
+                    else { this.player.setVelocityX(0); }
+
+                    if (onGround) { this.jumps = 0; this.coyoteTime = 10; }
+                    else if (this.coyoteTime > 0) this.coyoteTime--;
+
                     if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyW)) {
-                        if (onGround || this.coyoteTime > 0) { this.player.setVelocityY(-600); this.jumps = 1; this.coyoteTime = 0; }
-                        else if (this.jumps < 2 && !onLadder) { this.player.setVelocityY(-500); this.jumps = 2; this.cameras.main.shake(100, 0.005); }
-                        else if (onLadder) { this.player.body.setAllowGravity(true); this.player.setVelocityY(-500); }
+                        if (onGround || this.coyoteTime > 0) {
+                            this.player.setVelocityY(-600); this.jumps = 1; this.coyoteTime = 0;
+                        } else if (this.jumps < 2 && !onLadder) {
+                            this.player.setVelocityY(-500); this.jumps = 2; this.cameras.main.shake(100, 0.005);
+                        } else if (onLadder) {
+                            this.player.body.setAllowGravity(true); this.player.setVelocityY(-500);
+                        }
                     }
                 }
             }
-            new Phaser.Game({ type: Phaser.AUTO, width: 1280, height: 720, parent: 'game-container', backgroundColor: '#1a1a2e', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } }, scene: [PreloadScene, GameScene] });
+
+            new Phaser.Game({
+                type: Phaser.AUTO, width: 1280, height: 720, parent: 'game-container',
+                backgroundColor: '#1a1a2e', scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+                physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
+                scene: [GameScene]
+            });
         });
     </script>
 </body>
