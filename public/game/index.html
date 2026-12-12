@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <title>Chrono-Craft</title>
     <link rel="icon" href="data:,">
+    <!-- Подключаем шрифты через CDN (без локальных файлов и ошибок 404) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        @font-face { font-family: 'Orbitron'; src: url('assets/fonts/Orbitron/static/Orbitron-Bold.ttf') format('truetype'); }
-        @font-face { font-family: 'Rajdhani'; src: url('assets/fonts/Rajdhani/Rajdhani-Medium.ttf') format('truetype'); }
         body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Rajdhani', sans-serif; }
         #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
     </style>
@@ -18,35 +20,53 @@
         window.onload = function() {
             console.log('Скрипт загружен!');
 
-            // ==========================================
-            // СЦЕНА 1: МЕНЮ
-            // ==========================================
             class MenuScene extends Phaser.Scene {
                 constructor() { super('MenuScene'); }
                 create() {
                     this.cameras.main.setBackgroundColor('#0b0f19');
+                    
+                    // Заголовок
                     const title = this.add.text(640, 150, 'CHRONO-CRAFT', {
-                        fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
+                        fontFamily: 'Orbitron',
+                        fontSize: '80px',
+                        color: '#D0BCFF',
+                        stroke: '#381E72',
+                        strokeThickness: 8,
                         shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
                     }).setOrigin(0.5);
+
                     this.tweens.add({ targets: title, y: 130, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
+                    // Кнопки меню (рисуем кодом, чтобы не зависеть от UI-кита)
                     this.createButton(640, 350, 'ИГРАТЬ', () => this.scene.start('MainScene'));
                     this.createButton(640, 430, 'НАСТРОЙКИ', () => this.showInfo('НАСТРОЙКИ (В разработке)'));
                     this.createButton(640, 510, 'ДОСТИЖЕНИЯ', () => this.showInfo('ДОСТИЖЕНИЯ (В разработке)'));
                 }
+
                 createButton(x, y, text, onClick) {
                     const bg = this.add.graphics();
                     bg.fillStyle(0x4F378B, 1);
                     bg.fillRoundedRect(-150, -25, 300, 50, 10);
-                    const btnText = this.add.text(x, y, text, { fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+                    
+                    const btnText = this.add.text(0, 0, text, { 
+                        fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' 
+                    }).setOrigin(0.5);
+                    
                     const container = this.add.container(x, y, [bg, btnText]);
                     container.setSize(300, 50);
                     container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
-                    container.on('pointerover', () => { this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); });
-                    container.on('pointerout', () => { this.tweens.add({ targets: container, scale: 1, duration: 200 }); });
+                    
+                    container.on('pointerover', () => { 
+                        this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); 
+                        bg.clear(); bg.fillStyle(0x6750A4, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
+                    });
+                    container.on('pointerout', () => { 
+                        this.tweens.add({ targets: container, scale: 1, duration: 200 }); 
+                        bg.clear(); bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
+                    });
                     container.on('pointerdown', onClick);
                 }
+
                 showInfo(text) {
                     const overlay = this.add.graphics().fillStyle(0x000000, 0.9).fillRect(0, 0, 1280, 720);
                     overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, 1280, 720), Phaser.Geom.Rectangle.Contains);
@@ -56,75 +76,57 @@
                 }
             }
 
-            // ==========================================
-            // СЦЕНА 2: ИГРА
-            // ==========================================
             class MainScene extends Phaser.Scene {
                 constructor() { super('MainScene'); }
 
-                create() {
-                    this.cameras.main.setBackgroundColor('#87CEEB');
-                    const g = this.make.graphics({x:0, y:0, add:false});
-                    
-                    // Графика
-                    g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('grass', 400, 32); g.clear();
-                    g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48); g.generateTexture('player', 32, 48); g.clear();
-                    g.fillStyle(0xFFFF00); g.fillCircle(50, 50, 50); g.generateTexture('sun', 100, 100); g.clear();
-                    g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
-                    g.fillStyle(0xff4757); g.fillCircle(15, 15, 15); g.generateTexture('enemy', 30, 30); g.clear();
-                    g.fillStyle(0x00d2d3); g.fillCircle(8, 8, 8); g.generateTexture('bullet', 16, 16); g.clear();
-                    
-                    g.fillStyle(0xFFFFFF, 0.8);
-                    g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30);
-                    g.generateTexture('cloud', 140, 60); g.clear();
-                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40);
-                    g.generateTexture('tree', 80, 150); g.destroy();
+                preload() {
+                    // ВОЗВРАЩАЕМ ЗАГРУЗКУ СПРАЙТОВ! 
+                    // (На GitHub Pages пути ./ работают идеально)
+                    this.load.image('sky', './sky.png');
+                    this.load.image('grass', './grass.png');
+                    this.load.image('player_img', './player.png');
+                    this.load.image('apple_img', './apple.png');
+                }
 
+                create() {
+                    console.log('MainScene создана!');
+                    
+                    // 1. Небо
+                    if (this.textures.exists('sky')) {
+                        this.add.image(0, 0, 'sky').setOrigin(0).setDisplaySize(1280, 720);
+                    } else {
+                        this.cameras.main.setBackgroundColor('#87CEEB');
+                    }
+
+                    // 2. Солнце и Облака (генерируем)
+                    const g = this.make.graphics({x:0, y:0, add:false});
+                    g.fillStyle(0xFFFF00); g.fillCircle(50, 50, 50); g.generateTexture('sun', 100, 100); g.clear();
+                    g.fillStyle(0xFFFFFF, 0.8); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.destroy();
+                    
                     this.add.image(1100, 100, 'sun');
                     this.add.image(300, 150, 'cloud').setScale(1.5);
                     this.add.image(800, 200, 'cloud');
+
+                    // 3. Платформы (из травы)
+                    this.platforms = this.physics.add.staticGroup();
+                    if (this.textures.exists('grass')) {
+                        this.platforms.create(640, 700, 'grass').setDisplaySize(800, 64).refreshBody();
+                        this.platforms.create(300, 500, 'grass').setDisplaySize(400, 64).refreshBody();
+                        this.platforms.create(900, 400, 'grass').setDisplaySize(400, 64).refreshBody();
+                    } else {
+                        g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('plat', 400, 32); g.destroy();
+                        this.platforms.create(640, 700, 'plat').setScale(2).refreshBody();
+                        this.platforms.create(300, 500, 'plat').refreshBody();
+                    }
+
+                    // 4. Дерево (генерируем)
+                    const treeG = this.make.graphics({x:0, y:0, add:false});
+                    treeG.fillStyle(0x8B4513); treeG.fillRect(30, 50, 20, 100);
+                    treeG.fillStyle(0x228B22); treeG.fillCircle(40, 50, 40);
+                    treeG.generateTexture('tree', 80, 150); treeG.destroy();
                     this.add.image(150, 625, 'tree').setOrigin(0.5, 1);
 
-                    // Платформы
-                    this.platforms = this.physics.add.staticGroup();
-                    this.platforms.create(640, 700, 'grass').setScale(2).refreshBody();
-                    this.platforms.create(300, 500, 'grass').refreshBody();
-                    this.platforms.create(900, 400, 'grass').refreshBody();
-
-                    // Игрок
-                    this.player = this.physics.add.sprite(100, 600, 'player');
-                    this.player.setBounce(0.2).setCollideWorldBounds(true).setDragX(1000);
-                    this.player.health = 100;
-                    this.physics.add.collider(this.player, this.platforms);
-
-                    // Враги
-                    this.enemies = this.physics.add.group();
-                    const enemy = this.enemies.create(600, 450, 'enemy');
-                    enemy.body.setAllowGravity(false);
-                    this.tweens.add({ targets: enemy, x: 900, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-                    
-                    // Столкновение игрока с врагом
-                    this.physics.add.overlap(this.player, this.enemies, (p, e) => {
-                        if (p.body.touching.down && e.body.touching.up) {
-                            e.destroy(); // Прыгнул на врага
-                        } else {
-                            p.health -= 10;
-                            if (p.health <= 0) p.health = 0;
-                            this.healthText.setText('Здоровье: ' + p.health);
-                            p.setTint(0xff0000);
-                            this.time.delayedCall(200, () => p.clearTint());
-                        }
-                    });
-
-                    // Пули
-                    this.bullets = this.physics.add.group();
-                    this.physics.add.overlap(this.bullets, this.enemies, (b, e) => { b.destroy(); e.destroy(); });
-
-                    // Яблоко
-                    const apple = this.physics.add.sprite(500, 650, 'apple');
-                    apple.body.setAllowGravity(false);
-
-                    // Лестница
+                    // 5. Лестница
                     const lg = this.make.graphics({x:0,y:0});
                     lg.fillStyle(0x8B4513); lg.fillRect(0, 0, 30, 200); lg.lineStyle(2, 0xD2B48C);
                     for (let i = 10; i < 200; i += 20) { lg.beginPath(); lg.moveTo(0, i); lg.lineTo(30, i); lg.strokePath(); }
@@ -134,14 +136,43 @@
                     this.ladderZone = this.add.zone(250, 600, 40, 200);
                     this.physics.add.existing(this.ladderZone, true);
 
-                    // Интерфейс
-                    this.add.text(20, 20, 'Стреляй: F', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff' });
+                    // 6. Игрок (из спрайта)
+                    if (this.textures.exists('player_img')) {
+                        this.player = this.physics.add.sprite(100, 600, 'player_img').setScale(0.5);
+                    } else {
+                        g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48); g.generateTexture('player_temp', 32, 48); g.destroy();
+                        this.player = this.physics.add.sprite(100, 600, 'player_temp');
+                    }
+                    this.player.setBounce(0.2).setCollideWorldBounds(true).setDragX(1000);
+                    this.physics.add.collider(this.player, this.platforms);
+
+                    // 7. Яблоко (из спрайта)
+                    if (this.textures.exists('apple_img')) {
+                        const apple = this.physics.add.sprite(500, 650, 'apple_img').setScale(0.05);
+                        apple.body.setAllowGravity(false);
+                    }
+
+                    // 8. Интерфейс
+                    this.add.text(20, 20, 'Стреляй: F', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', stroke: '#000', strokeThickness: 4 });
                     this.healthText = this.add.text(20, 60, 'Здоровье: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
                     
                     const menuBtn = this.add.text(1150, 20, 'В МЕНЮ', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
                         .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('MenuScene'));
 
-                    // Управление
+                    // 9. Враги и Пули
+                    this.enemies = this.physics.add.group();
+                    const enemy = this.enemies.create(600, 450, 'sun').setTint(0xff0000).setScale(0.3); // Враг (красное солнце)
+                    enemy.body.setAllowGravity(false);
+                    this.tweens.add({ targets: enemy, x: 900, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+                    
+                    this.bullets = this.physics.add.group();
+                    this.physics.add.overlap(this.bullets, this.enemies, (b, e) => { b.destroy(); e.destroy(); });
+                    this.physics.add.overlap(this.player, this.enemies, (p, e) => {
+                        if (p.body.touching.down && e.body.touching.up) { e.destroy(); } 
+                        else { p.setTint(0xff0000); this.time.delayedCall(200, () => p.clearTint()); }
+                    });
+
+                    // 10. Управление
                     this.cursors = this.input.keyboard.createCursorKeys();
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
@@ -152,7 +183,6 @@
                 }
 
                 update() {
-                    // Лестница
                     const onLadder = this.physics.overlap(this.player, this.ladderZone);
                     if (onLadder) {
                         this.player.body.setAllowGravity(false);
@@ -163,28 +193,19 @@
                         this.player.body.setAllowGravity(true);
                     }
 
-                    // Движение
-                    if (this.cursors.left.isDown || this.keyA.isDown) {
-                        this.player.setVelocityX(-300); this.player.setFlipX(true);
-                    } else if (this.cursors.right.isDown || this.keyD.isDown) {
-                        this.player.setVelocityX(300); this.player.setFlipX(false);
-                    } else {
-                        this.player.setVelocityX(0);
-                    }
+                    if (this.cursors.left.isDown || this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); } 
+                    else if (this.cursors.right.isDown || this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); } 
+                    else { this.player.setVelocityX(0); }
 
-                    // Прыжок
                     if ((this.cursors.up.isDown || this.cursors.space.isDown) && this.player.body.blocked.down) {
                         this.player.setVelocityY(-600);
                     }
 
-                    // Стрельба
                     if (this.keyF.isDown && this.time.now > this.lastFired) {
-                        const bullet = this.bullets.create(this.player.x, this.player.y, 'bullet');
+                        const bullet = this.bullets.create(this.player.x, this.player.y, 'sun').setTint(0x00d2d3).setScale(0.15);
                         bullet.body.setAllowGravity(false);
                         bullet.setVelocityX(this.player.flipX ? -600 : 600);
                         this.lastFired = this.time.now + 300;
-                        
-                        // Удаление пули через 1 секунду
                         this.time.delayedCall(1000, () => bullet.destroy());
                     }
                 }
