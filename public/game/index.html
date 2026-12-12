@@ -12,37 +12,49 @@
 </head>
 <body>
     <div id="game-container"></div>
-    <p class="info">Управление: A/D (движение), Space (прыжок). Собирай монеты!</p>
+    <p class="info">A/D (ходьба), Space (прыжок/двойной прыжок), W/S (лестница)</p>
 
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 
     <script>
         window.addEventListener('load', () => {
-            console.log('Initializing Phaser...');
-
             class PreloadScene extends Phaser.Scene {
                 constructor() { super('PreloadScene'); }
                 create() {
-                    // 1. Текстура игрока
+                    // Текстура игрока (синий квадрат)
                     const pG = this.make.graphics({ x: 0, y: 0 });
                     pG.fillStyle(0x3b82f6, 1);
                     pG.fillRect(0, 0, 32, 48);
                     pG.generateTexture('player', 32, 48);
                     pG.destroy();
 
-                    // 2. Текстура платформы
+                    // Текстура платформы (серый прямоугольник)
                     const plG = this.make.graphics({ x: 0, y: 0 });
                     plG.fillStyle(0x475569, 1);
                     plG.fillRect(0, 0, 400, 32);
                     plG.generateTexture('platform', 400, 32);
                     plG.destroy();
 
-                    // 3. Текстура монетки (желтый круг)
+                    // Текстура монетки (желтый круг)
                     const coinG = this.make.graphics({ x: 0, y: 0 });
                     coinG.fillStyle(0xffd700, 1);
                     coinG.fillCircle(10, 10, 10);
                     coinG.generateTexture('coin', 20, 20);
                     coinG.destroy();
+
+                    // Текстура лестницы (коричневая)
+                    const ladderG = this.make.graphics({ x: 0, y: 0 });
+                    ladderG.fillStyle(0x8b4513, 1);
+                    ladderG.fillRect(0, 0, 30, 200); // Вертикальная палка
+                    ladderG.lineStyle(2, 0xd2b48c, 1);
+                    for (let i = 10; i < 200; i += 20) {
+                        ladderG.beginPath();
+                        ladderG.moveTo(0, i);
+                        ladderG.lineTo(30, i);
+                        ladderG.strokePath();
+                    }
+                    ladderG.generateTexture('ladder', 30, 200);
+                    ladderG.destroy();
 
                     this.scene.start('GameScene');
                 }
@@ -52,10 +64,7 @@
                 constructor() { super('GameScene'); }
                 
                 create() {
-                    console.log('GameScene started');
                     this.cameras.main.setBackgroundColor('#2e1a47');
-                    
-                    // Инициализация счета
                     this.score = 0;
                     this.scoreText = this.add.text(20, 20, 'Счет: 0', { fontSize: '24px', color: '#fbbf24', fontStyle: 'bold' });
 
@@ -65,6 +74,10 @@
                     this.platforms.create(300, 500, 'platform').refreshBody();
                     this.platforms.create(900, 400, 'platform').refreshBody();
 
+                    // Лестница (соединяет нижнюю и среднюю платформы)
+                    this.ladders = this.physics.add.staticGroup();
+                    this.ladders.create(250, 600, 'ladder').refreshBody();
+
                     // Игрок
                     this.player = this.physics.add.sprite(100, 600, 'player');
                     this.player.setBounce(0.2);
@@ -72,47 +85,91 @@
                     this.player.setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
 
-                    // Группа для монет
+                    // Монеты
                     this.coins = this.physics.add.group();
-                    
-                    // Создаем монеты (расставляем их на платформах и в воздухе)
                     this.coins.create(200, 650, 'coin');
                     this.coins.create(400, 650, 'coin');
                     this.coins.create(300, 450, 'coin');
                     this.coins.create(900, 350, 'coin');
                     this.coins.create(1000, 350, 'coin');
-                    this.coins.create(640, 600, 'coin'); // Парит в воздухе
+                    this.coins.create(640, 600, 'coin');
 
-                    // Включаем гравитацию для монет, чтобы они падали на платформы
                     this.coins.children.iterate((coin) => {
-                        coin.body.setAllowGravity(false); // Пусть висят в воздухе
-                        coin.body.setCircle(10); // Хитбокс круглый
+                        coin.body.setAllowGravity(false);
+                        coin.body.setCircle(10);
                     });
 
-                    // Физика: игрок касается монеты
                     this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this);
 
                     // Управление
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+                    this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
                     this.keySpace = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+                    
+                    this.jumps = 0; // Счетчик прыжков для двойного прыжка
+                    this.coyoteTime = 0; // "Время койота" для удобства прыжков с края
                 }
 
                 collectCoin(player, coin) {
-                    // Удаляем монету
                     coin.destroy();
-                    // Увеличиваем счет
                     this.score += 10;
                     this.scoreText.setText('Счет: ' + this.score);
-                    // Визуальный отклик (эффект)
-                    this.cameras.main.flash(100, 255, 215, 0, false); 
+                    this.cameras.main.flash(100, 255, 215, 0, false);
                 }
 
                 update() {
-                    if (this.keyA.isDown) this.player.setVelocityX(-300);
-                    else if (this.keyD.isDown) this.player.setVelocityX(300);
-                    if ((this.keyW.isDown || this.keySpace.isDown) && this.player.body.blocked.down) this.player.setVelocityY(-600);
+                    const onGround = this.player.body.blocked.down;
+                    const onLadder = this.physics.overlap(this.player, this.ladders);
+
+                    // --- Логика Лестницы ---
+                    if (onLadder) {
+                        this.player.body.setAllowGravity(false);
+                        this.player.setVelocityY(0); // Стоим на месте
+                        
+                        if (this.keyW.isDown) {
+                            this.player.setVelocityY(-250); // Лезем вверх
+                        } else if (this.keyS.isDown) {
+                            this.player.setVelocityY(250);  // Лезем вниз
+                        }
+                    } else {
+                        this.player.body.setAllowGravity(true);
+                    }
+
+                    // --- Логика Ходьбы ---
+                    if (this.keyA.isDown) {
+                        this.player.setVelocityX(-300);
+                    } else if (this.keyD.isDown) {
+                        this.player.setVelocityX(300);
+                    }
+
+                    // --- Логика Прыжков ---
+                    if (onGround) {
+                        this.jumps = 0; // Сбрасываем прыжки на земле
+                        this.coyoteTime = 10; // Даем 10 кадров на прыжок после схода с края
+                    } else {
+                        if (this.coyoteTime > 0) this.coyoteTime--;
+                    }
+
+                    // Прыжок (с земли, с края или двойной)
+                    if (Phaser.Input.Keyboard.JustDown(this.keySpace) || Phaser.Input.Keyboard.JustDown(this.keyW)) {
+                        if (onGround || this.coyoteTime > 0) {
+                            this.player.setVelocityY(-600);
+                            this.jumps = 1; // Один прыжок использован
+                            this.coyoteTime = 0;
+                        } else if (this.jumps < 2 && !onLadder) {
+                            // Двойной прыжок
+                            this.player.setVelocityY(-500); 
+                            this.jumps = 2;
+                            // Небольшой визуальный эффект при двойном прыжке
+                            this.cameras.main.shake(100, 0.005);
+                        } else if (onLadder) {
+                            // Прыжок с лестницы
+                            this.player.body.setAllowGravity(true);
+                            this.player.setVelocityY(-500);
+                        }
+                    }
                 }
             }
 
