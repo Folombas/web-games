@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { BootScene } from './scenes/BootScene';
+import { PreloadScene } from './scenes/PreloadScene';
+import { GameScene } from './scenes/GameScene';
 
 export const GameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -13,9 +16,9 @@ export const GameConfig: Phaser.Types.Core.GameConfig = {
   physics: {
     default: 'arcade',
     arcade: {
-      gravity: { y: 1000 },
+      gravity: { y: 1000, x: 0 },
       debug: false,
     },
   },
-  scene: [],
+  scene: [BootScene, PreloadScene, GameScene], // <-- Добавили сцены
 };
