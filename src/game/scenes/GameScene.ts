@@ -1,12 +1,12 @@
-import Phaser from 'phaser';
+declare const Phaser: any;
 
 export class GameScene extends Phaser.Scene {
-  private player!: Phaser.Physics.Arcade.Sprite;
-  private platforms!: Phaser.Physics.Arcade.StaticGroup;
-  private keyA!: Phaser.Input.Keyboard.Key;
-  private keyD!: Phaser.Input.Keyboard.Key;
-  private keyW!: Phaser.Input.Keyboard.Key;
-  private keySpace!: Phaser.Input.Keyboard.Key;
+  private player!: any;
+  private platforms!: any;
+  private keyA!: any;
+  private keyD!: any;
+  private keyW!: any;
+  private keySpace!: any;
 
   constructor() {
     super('GameScene');
@@ -14,7 +14,6 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     console.log('GameScene started');
-    // Меняем цвет фона на фиолетово-синий, чтобы точно увидеть работу
     this.cameras.main.setBackgroundColor('#2e1a47');
 
     this.platforms = this.physics.add.staticGroup();

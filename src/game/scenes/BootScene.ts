@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+declare const Phaser: any;
 
 export class BootScene extends Phaser.Scene {
   constructor() {

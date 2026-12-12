@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+declare const Phaser: any;
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -7,7 +7,6 @@ export class PreloadScene extends Phaser.Scene {
   create() {
     console.log('PreloadScene started');
     
-    // Генерация текстур
     const pGraphics = this.make.graphics({ x: 0, y: 0 });
     pGraphics.fillStyle(0x3b82f6, 1);
     pGraphics.fillRect(0, 0, 32, 48);

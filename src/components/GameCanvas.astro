@@ -9,14 +9,10 @@ import '../styles/global.css';
   <p class="text-slate-500 mt-4 text-sm">Управление: A/D (движение), Space (прыжок).</p>
 </div>
 
-<!-- Ловим ошибки в консоль -->
-<script is:inline>
-  window.addEventListener('error', (e) => {
-    console.error('Global error caught:', e.message, e.filename, e.lineno, e.colno);
-  });
-</script>
+<!-- Подключаем Phaser через CDN (не дает Vite зависнуть) -->
+<script is:inline src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 
-<!-- Подключаем наш скрипт как модуль. Vite должен его собрать -->
+<!-- Наш скрипт, который запускает игру -->
 <script>
   import '../game/main.ts';
 </script>

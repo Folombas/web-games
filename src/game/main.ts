@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+declare const Phaser: any;
 import { GameConfig } from './config';
 
 console.log('main.ts loaded successfully');

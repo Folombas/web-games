@@ -1,9 +1,9 @@
-import Phaser from 'phaser';
+declare const Phaser: any;
 import { BootScene } from './scenes/BootScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { GameScene } from './scenes/GameScene';
 
-export const GameConfig: Phaser.Types.Core.GameConfig = {
+export const GameConfig: any = {
   type: Phaser.AUTO,
   width: 1280,
   height: 720,
