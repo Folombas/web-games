@@ -5,8 +5,8 @@
     <title>Chrono-Craft</title>
     <link rel="icon" href="data:,">
     <style>
-        body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
-        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid #334155; }
+        body { margin: 0; background: #0f111a; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #game-container { width: 100%; max-width: 1280px; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid #334155; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
     </style>
 </head>
 <body>
@@ -14,61 +14,184 @@
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
     <script>
         window.onload = function() {
-            console.log('1. Скрипт загружен!');
-            
+            console.log('Скрипт загружен!');
+
+            // ==========================================
+            // СЦЕНА 1: СТАРТОВОЕ МЕНЮ
+            // ==========================================
+            class MenuScene extends Phaser.Scene {
+                constructor() { super('MenuScene'); }
+
+                create() {
+                    console.log('MenuScene создана!');
+                    
+                    // 1. Задний фон (глубокий космос/ночь)
+                    this.cameras.main.setBackgroundColor('#0b0f19');
+
+                    // 2. Частицы (звезды) на фоне
+                    const pG = this.make.graphics({x:0, y:0, add:false});
+                    pG.fillStyle(0xffffff, 1);
+                    pG.fillCircle(2, 2, 2);
+                    pG.generateTexture('star', 4, 4);
+                    pG.destroy();
+
+                    this.add.particles(0, 0, 'star', {
+                        x: { min: 0, max: 1280 },
+                        y: { min: 0, max: 720 },
+                        lifespan: 4000,
+                        speedY: { min: -20, max: 20 },
+                        speedX: { min: -20, max: 20 },
+                        scale: { start: 1, end: 0 },
+                        quantity: 2,
+                        blendMode: 'ADD'
+                    });
+
+                    // 3. Заголовок игры с эффектом парения
+                    const title = this.add.text(640, 200, 'CHRONO-CRAFT', {
+                        fontSize: '80px',
+                        fontFamily: 'Arial, sans-serif',
+                        fontStyle: 'bold',
+                        color: '#D0BCFF',
+                        stroke: '#381E72',
+                        strokeThickness: 8,
+                        shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
+                    }).setOrigin(0.5);
+
+                    this.tweens.add({
+                        targets: title,
+                        y: 180,
+                        duration: 2000,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'Sine.easeInOut'
+                    });
+
+                    // 4. Кнопки
+                    this.createButton(640, 450, 'Начать игру', () => {
+                        this.scene.start('MainScene');
+                    });
+
+                    this.createButton(640, 550, 'Как играть', () => {
+                        this.showInstructions();
+                    });
+                }
+
+                createButton(x, y, text, onClick) {
+                    // Фон кнопки
+                    const btnBg = this.add.graphics();
+                    btnBg.fillStyle(0x4F378B, 1); // Фиолетовый
+                    btnBg.fillRoundedRect(-150, -25, 300, 50, 25);
+                    
+                    // Текст кнопки
+                    const btnText = this.add.text(0, 0, text, {
+                        fontSize: '24px',
+                        fontFamily: 'Arial, sans-serif',
+                        fontStyle: 'bold',
+                        color: '#ffffff'
+                    }).setOrigin(0.5);
+
+                    // Контейнер для кнопки
+                    const container = this.add.container(x, y, [btnBg, btnText]);
+                    container.setSize(300, 50);
+                    container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
+
+                    // Эффекты при наведении
+                    container.on('pointerover', () => {
+                        this.tweens.add({ targets: container, scale: 1.1, duration: 200, ease: 'Power2' });
+                        btnBg.clear();
+                        btnBg.fillStyle(0x6750A4, 1); // Более светлый фиолетовый
+                        btnBg.fillRoundedRect(-150, -25, 300, 50, 25);
+                    });
+
+                    container.on('pointerout', () => {
+                        this.tweens.add({ targets: container, scale: 1, duration: 200, ease: 'Power2' });
+                        btnBg.clear();
+                        btnBg.fillStyle(0x4F378B, 1);
+                        btnBg.fillRoundedRect(-150, -25, 300, 50, 25);
+                    });
+
+                    container.on('pointerdown', onClick);
+                }
+
+                showInstructions() {
+                    // Полупрозрачный фон
+                    const overlay = this.add.graphics();
+                    overlay.fillStyle(0x000000, 0.9);
+                    overlay.fillRect(0, 0, 1280, 720);
+                    overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, 1280, 720), Phaser.Geom.Rectangle.Contains);
+
+                    // Текст с инструкциями
+                    const rules = this.add.text(640, 360, 
+                        'УПРАВЛЕНИЕ:\n\n' +
+                        'Стрелки влево/вправо (или A/D) — Движение\n' +
+                        'Пробел или Стрелка Вверх — Прыжок\n' +
+                        'Стрелки Вверх/Вниз (или W/S) — Лазать по лестнице\n\n' +
+                        'Собирай яблоки, чтобы восстановить здоровье!',
+                        {
+                            fontSize: '28px',
+                            fontFamily: 'Arial, sans-serif',
+                            color: '#ffffff',
+                            align: 'center',
+                            lineSpacing: 10
+                        }
+                    ).setOrigin(0.5);
+
+                    const closeBtn = this.add.text(640, 580, '[ Закрыть ]', {
+                        fontSize: '24px', color: '#D0BCFF', fontStyle: 'bold'
+                    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+                    closeBtn.on('pointerdown', () => {
+                        overlay.destroy();
+                        rules.destroy();
+                        closeBtn.destroy();
+                    });
+                }
+            }
+
+            // ==========================================
+            // СЦЕНА 2: САМА ИГРА
+            // ==========================================
             class MainScene extends Phaser.Scene {
                 constructor() { super('MainScene'); }
-                
-                create() {
-                    console.log('2. Сцена создана!');
-                    
-                    // Небо (градиент)
-                    this.cameras.main.setBackgroundColor('#87CEEB');
 
-                    // Генерируем графику
+                create() {
+                    console.log('MainScene создана!');
+                    
+                    this.cameras.main.setBackgroundColor('#87CEEB');
                     const g = this.make.graphics({x:0, y:0, add:false});
                     
-                    // Трава
                     g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('grass', 400, 32); g.clear();
-                    // Игрок (синий квадрат)
                     g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48); g.generateTexture('player', 32, 48); g.clear();
-                    // Солнце
                     g.fillStyle(0xFFFF00); g.fillCircle(50, 50, 50); g.generateTexture('sun', 100, 100); g.clear();
-                    // Яблоко
                     g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
-                    // Облако
+                    
                     g.fillStyle(0xFFFFFF, 0.8);
                     g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30);
                     g.generateTexture('cloud', 140, 60); g.clear();
-                    // Дерево
-                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); // Ствол
-                    g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); // Крона
+                    
+                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100);
+                    g.fillStyle(0x228B22); g.fillCircle(40, 50, 40);
                     g.generateTexture('tree', 80, 150); g.destroy();
 
-                    // Добавляем элементы
                     this.add.image(1100, 100, 'sun');
                     this.add.image(300, 150, 'cloud').setScale(1.5);
                     this.add.image(800, 200, 'cloud');
                     this.add.image(150, 625, 'tree').setOrigin(0.5, 1);
 
-                    // Платформы
                     this.platforms = this.physics.add.staticGroup();
                     this.platforms.create(640, 700, 'grass').setScale(2).refreshBody();
                     this.platforms.create(300, 500, 'grass').refreshBody();
                     this.platforms.create(900, 400, 'grass').refreshBody();
 
-                    // Игрок
                     this.player = this.physics.add.sprite(100, 600, 'player');
                     this.player.setBounce(0.2);
                     this.player.setCollideWorldBounds(true);
                     this.player.setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
 
-                    // Яблоко
                     const apple = this.physics.add.sprite(500, 650, 'apple');
                     apple.body.setAllowGravity(false);
 
-                    // Лестница
                     const lg = this.make.graphics({x:0,y:0});
                     lg.fillStyle(0x8B4513); lg.fillRect(0, 0, 30, 200);
                     lg.lineStyle(2, 0xD2B48C);
@@ -80,12 +203,16 @@
                     this.ladderZone = this.add.zone(250, 600, 40, 200);
                     this.physics.add.existing(this.ladderZone, true);
 
-                    // Управление
                     this.cursors = this.input.keyboard.createCursorKeys();
                     this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
                     this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+                    
+                    // Кнопка "В меню"
+                    const menuBtn = this.add.text(1150, 20, 'В меню', { fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
+                        .setInteractive({ useHandCursor: true })
+                        .on('pointerdown', () => this.scene.start('MenuScene'));
                     
                     this.add.text(20, 20, 'Здоровье: 100', { fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
                 }
@@ -118,13 +245,15 @@
                 }
             }
 
+            // ==========================================
+            // ЗАПУСК ИГРЫ
+            // ==========================================
             new Phaser.Game({
                 type: Phaser.AUTO, width: 1280, height: 720, parent: 'game-container',
-                backgroundColor: '#1a1a2e',
+                backgroundColor: '#000',
                 physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
-                scene: [MainScene]
+                scene: [MenuScene, MainScene] // Меню запускается первым!
             });
-            console.log('3. Игра запущена!');
         };
     </script>
 </body>
