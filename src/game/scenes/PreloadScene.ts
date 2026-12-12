@@ -5,21 +5,21 @@ export class PreloadScene extends Phaser.Scene {
     super('PreloadScene');
   }
   create() {
-    // Создаем текстуру игрока (синий квадрат)
-    const pGraphics = this.add.graphics();
+    console.log('PreloadScene started');
+    
+    // Генерация текстур
+    const pGraphics = this.make.graphics({ x: 0, y: 0 });
     pGraphics.fillStyle(0x3b82f6, 1);
     pGraphics.fillRect(0, 0, 32, 48);
     pGraphics.generateTexture('player', 32, 48);
-    pGraphics.destroy(); // Обязательно удаляем графику после генерации
+    pGraphics.destroy();
 
-    // Создаем текстуру платформы
-    const plGraphics = this.add.graphics();
+    const plGraphics = this.make.graphics({ x: 0, y: 0 });
     plGraphics.fillStyle(0x475569, 1);
     plGraphics.fillRect(0, 0, 400, 32);
     plGraphics.generateTexture('platform', 400, 32);
     plGraphics.destroy();
 
-    // Переходим в игру
     this.scene.start('GameScene');
   }
 }

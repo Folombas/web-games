@@ -16,9 +16,9 @@ export const GameConfig: Phaser.Types.Core.GameConfig = {
   physics: {
     default: 'arcade',
     arcade: {
-      gravity: { y: 1000, x: 0 },
+      gravity: { y: 1000 },
       debug: false,
     },
   },
-  scene: [BootScene, PreloadScene, GameScene], // <-- Добавили сцены
+  scene: [BootScene, PreloadScene, GameScene],
 };

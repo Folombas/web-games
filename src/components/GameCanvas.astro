@@ -4,18 +4,19 @@ import '../styles/global.css';
 
 <div class="w-full h-screen bg-[#0f111a] flex flex-col items-center justify-center p-4">
   <div class="w-full max-w-6xl shadow-2xl rounded-2xl overflow-hidden border border-slate-700">
+    <!-- Контейнер для Phaser -->
     <div id="game-container" class="w-full aspect-video bg-black relative"></div>
   </div>
-  <p class="text-slate-500 mt-4 text-sm">Управление: A/D или стрелки (движение), Space (прыжок).</p>
+  <p class="text-slate-500 mt-4 text-sm">Управление: A/D (движение), Space (прыжок).</p>
 </div>
 
 <script>
   import Phaser from 'phaser';
   import { GameConfig } from '../game/config';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      new Phaser.Game(GameConfig);
-    }, 100);
+  // Ждем полной загрузки окна, чтобы контейнер точно был в DOM
+  window.addEventListener('load', () => {
+    console.log('Initializing Phaser...');
+    new Phaser.Game(GameConfig);
   });
 </script>

@@ -4,10 +4,8 @@ export class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
   }
-  preload() {
-    // Здесь мы могли бы загрузить логотип загрузки
-  }
   create() {
+    console.log('BootScene started');
     this.scene.start('PreloadScene');
   }
 }
