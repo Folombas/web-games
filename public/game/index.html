@@ -17,342 +17,480 @@
     <div id="game-container"></div>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
     <script>
-        window.onload = function() {
-            console.log('Ğ¡ĞºÑ€Ğ¸Ğ¿Ñ‚ Ğ·Ğ°Ğ³Ñ€ÑƒĞ¶ĞµĞ½!');
-
-            // ===== ĞšĞ¾Ğ½ÑÑ‚Ğ°Ğ½Ñ‚Ñ‹ Ğ¼Ğ¸Ñ€Ğ¾Ğ²Ğ¾Ğ³Ğ¾ Ñ†Ğ¸ĞºĞ»Ğ° (Ğ´ĞµĞ½ÑŒ + Ğ½Ğ¾Ñ‡ÑŒ) =====
-            const CYCLE_DURATION = 80000; // 80 ÑĞµĞºÑƒĞ½Ğ´: 40 ÑĞµĞº Ğ´ĞµĞ½ÑŒ + 40 ÑĞµĞº Ğ½Ğ¾Ñ‡ÑŒ
-
-            // ĞšĞ»ÑÑ‡ĞµĞ²Ñ‹Ğµ ĞºĞ°Ğ´Ñ€Ñ‹ Ñ†Ğ²ĞµÑ‚Ğ° Ğ½ĞµĞ±Ğ°: [t, r, g, b], t Ğ¾Ñ‚ 0 Ğ´Ğ¾ 1
-            const SKY_KEYS = [
-                [0.00, 255, 140,   0],  // Ñ€Ğ°ÑÑĞ²ĞµÑ‚
-                [0.10, 135, 206, 235],  // ÑƒÑ‚Ñ€Ğ¾
-                [0.40, 135, 206, 235],  // Ğ´ĞµĞ½ÑŒ
-                [0.50, 255, 120,  50],  // Ğ·Ğ°ĞºĞ°Ñ‚
-                [0.57,  44,  42,  94],  // ÑÑƒĞ¼ĞµÑ€ĞºĞ¸ (Ñ„Ğ¸Ğ¾Ğ»ĞµÑ‚Ğ¾Ğ²Ñ‹Ğµ)
-                [0.66,  11,  16,  38],  // Ğ½Ğ¾Ñ‡ÑŒ
-                [0.86,   8,  11,  30],  // Ğ³Ğ»ÑƒĞ±Ğ¾ĞºĞ°Ñ Ğ½Ğ¾Ñ‡ÑŒ
-                [0.94,  44,  42,  94],  // Ğ¿Ñ€ĞµĞ´Ñ€Ğ°ÑÑĞ²ĞµÑ‚Ğ½Ñ‹Ğµ ÑÑƒĞ¼ĞµÑ€ĞºĞ¸
-                [1.00, 255, 140,   0]   // ÑĞ½Ğ¾Ğ²Ğ° Ñ€Ğ°ÑÑĞ²ĞµÑ‚
-            ];
-
-            // ĞšĞ»ÑÑ‡ĞµĞ²Ñ‹Ğµ ĞºĞ°Ğ´Ñ€Ñ‹ Ğ¾ÑĞ²ĞµÑ‰Ñ‘Ğ½Ğ½Ğ¾ÑÑ‚Ğ¸ Ğ¼Ğ¸Ñ€Ğ°: 1 = Ğ´ĞµĞ½ÑŒ, 0 = Ğ³Ğ»ÑƒĞ±Ğ¾ĞºĞ°Ñ Ğ½Ğ¾Ñ‡ÑŒ
-            const LIGHT_KEYS = [
-                [0.00, 0.35], [0.10, 1], [0.40, 1], [0.50, 0.35],
-                [0.58, 0.08], [0.66, 0], [0.88, 0], [0.95, 0.15], [1.00, 0.35]
-            ];
-
-            function lerp(a, b, p) { return a + (b - a) * p; }
-
-            function sampleSky(t) {
-                for (let i = 0; i < SKY_KEYS.length - 1; i++) {
-                    const a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
-                    if (t >= a[0] && t <= b[0]) {
-                        const p = (t - a[0]) / ((b[0] - a[0]) || 1);
-                        return {
-                            r: Math.round(lerp(a[1], b[1], p)),
-                            g: Math.round(lerp(a[2], b[2], p)),
-                            b: Math.round(lerp(a[3], b[3], p))
-                        };
-                    }
-                }
-                return { r: 135, g: 206, b: 235 };
-            }
-
-            function sampleLight(t) {
-                for (let i = 0; i < LIGHT_KEYS.length - 1; i++) {
-                    const a = LIGHT_KEYS[i], b = LIGHT_KEYS[i + 1];
-                    if (t >= a[0] && t <= b[0]) {
-                        const p = (t - a[0]) / ((b[0] - a[0]) || 1);
-                        return lerp(a[1], b[1], p);
-                    }
-                }
-                return 1;
-            }
-
-            // Ğ—Ğ²Ñ‘Ğ·Ğ´Ñ‹ Ğ²Ğ¸Ğ´Ğ½Ñ‹ Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ğ² Ğ½Ğ¾Ñ‡Ğ½Ğ¾Ğ¹ Ğ¿Ğ¾Ğ»Ğ¾Ğ²Ğ¸Ğ½Ğµ Ñ†Ğ¸ĞºĞ»Ğ°, Ñ Ğ¿Ğ»Ğ°Ğ²Ğ½Ñ‹Ğ¼ Ğ¿Ğ¾ÑĞ²Ğ»ĞµĞ½Ğ¸ĞµĞ¼/Ğ¸ÑÑ‡ĞµĞ·Ğ½Ğ¾Ğ²ĞµĞ½Ğ¸ĞµĞ¼
-            function starVisibility(t) {
-                if (t < 0.5) return 0;
-                if (t < 0.6) return (t - 0.5) / 0.1;
-                if (t < 0.92) return 1;
-                return Math.max(0, (1 - t) / 0.08);
-            }
-
-            class MenuScene extends Phaser.Scene {
-                constructor() { super('MenuScene'); }
-                create() {
-                    const cx = this.scale.width / 2;
-                    const cy = this.scale.height / 2;
-
-                    this.cameras.main.setBackgroundColor('#0b0f19');
-                    const title = this.add.text(cx, cy - 200, 'CHRONO-CRAFT', {
-                        fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
-                        shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
-                    }).setOrigin(0.5);
-
-                    this.tweens.add({ targets: title, y: cy - 220, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-
-                    this.createButton(cx, cy, 'Ğ˜Ğ“Ğ ĞĞ¢Ğ¬', () => this.scene.start('MainScene'));
-                    this.createButton(cx, cy + 80, 'ĞĞĞ¡Ğ¢Ğ ĞĞ™ĞšĞ˜', () => this.showInfo('ĞĞĞ¡Ğ¢Ğ ĞĞ™ĞšĞ˜ (Ğ’ Ñ€Ğ°Ğ·Ñ€Ğ°Ğ±Ğ¾Ñ‚ĞºĞµ)'));
-                    this.createButton(cx, cy + 160, 'Ğ”ĞĞ¡Ğ¢Ğ˜Ğ–Ğ•ĞĞ˜Ğ¯', () => this.showInfo('Ğ”ĞĞ¡Ğ¢Ğ˜Ğ–Ğ•ĞĞ˜Ğ¯ (Ğ’ Ñ€Ğ°Ğ·Ñ€Ğ°Ğ±Ğ¾Ñ‚ĞºĞµ)'));
-                }
-                createButton(x, y, text, onClick) {
-                    const bg = this.add.graphics();
-                    bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
-                    const btnText = this.add.text(0, 0, text, { fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
-                    const container = this.add.container(x, y, [bg, btnText]);
-                    container.setSize(300, 50);
-                    container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
-                    container.on('pointerover', () => { this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); bg.clear(); bg.fillStyle(0x6750A4, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                    container.on('pointerout', () => { this.tweens.add({ targets: container, scale: 1, duration: 200 }); bg.clear(); bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                    container.on('pointerdown', onClick);
-                }
-                showInfo(text) {
-                    const cx = this.scale.width / 2; const cy = this.scale.height / 2;
-                    const overlay = this.add.graphics().fillStyle(0x000000, 0.9).fillRect(0, 0, this.scale.width, this.scale.height);
-                    overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.scale.width, this.scale.height), Phaser.Geom.Rectangle.Contains);
-                    const t = this.add.text(cx, cy - 50, text, { fontFamily: 'Rajdhani', fontSize: '40px', color: '#fff', align: 'center' }).setOrigin(0.5);
-                    const closeBtn = this.add.text(cx, cy + 100, '[ ĞĞĞ—ĞĞ” ]', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#D0BCFF' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-                    closeBtn.on('pointerdown', () => { overlay.destroy(); t.destroy(); closeBtn.destroy(); });
+        const CYCLE_DURATION = 80000;
+        const SKY_KEYS = [
+            [0.00, 255, 140, 0], [0.10, 135, 206, 235], [0.40, 135, 206, 235],
+            [0.50, 255, 120, 50], [0.57, 44, 42, 94], [0.66, 11, 16, 38],
+            [0.86, 8, 11, 30], [0.94, 44, 42, 94], [1.00, 255, 140, 0]
+        ];
+        const LIGHT_KEYS = [
+            [0.00, 0.35], [0.10, 1], [0.40, 1], [0.50, 0.35], [0.58, 0.08],
+            [0.66, 0], [0.88, 0], [0.95, 0.15], [1.00, 0.35]
+        ];
+        function lerp(a, b, p) { return a + (b - a) * p; }
+        function sampleSky(t) {
+            for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+                const a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
+                if (t >= a[0] && t <= b[0]) {
+                    const p = (t - a[0]) / ((b[0] - a[0]) || 1);
+                    return { r: Math.round(lerp(a[1], b[1], p)), g: Math.round(lerp(a[2], b[2], p)), b: Math.round(lerp(a[3], b[3], p)) };
                 }
             }
-
-            class MainScene extends Phaser.Scene {
-                constructor() { super('MainScene'); }
-
-                create() {
-                    const W = this.scale.width;
-                    const H = this.scale.height;
-
-                    // 1. Ğ“ĞµĞ½ĞµÑ€Ğ°Ñ†Ğ¸Ñ Ñ‚ĞµĞºÑÑ‚ÑƒÑ€
-                    const g = this.make.graphics({x:0, y:0, add:false});
-                    g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('grass', 400, 32); g.clear();
-                    g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48); g.generateTexture('player', 32, 48); g.clear();
-                    g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
-                    g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.clear();
-                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); g.generateTexture('tree', 80, 150); g.destroy();
-
-                    // Ğ¢ĞµĞºÑÑ‚ÑƒÑ€Ğ° ÑĞ¾Ğ»Ğ½Ñ†Ğ° Ñ Ğ¼ÑĞ³ĞºĞ¸Ğ¼ ÑĞ²ĞµÑ‡ĞµĞ½Ğ¸ĞµĞ¼
-                    const sunG = this.make.graphics({x:0, y:0, add:false});
-                    sunG.fillStyle(0xFFFF00, 0.3); sunG.fillCircle(60, 60, 60);
-                    sunG.fillStyle(0xFFFF00, 1); sunG.fillCircle(60, 60, 40);
-                    sunG.generateTexture('sun', 120, 120); sunG.destroy();
-
-                    // Ğ›ÑƒĞ½Ğ°: ÑĞ²ĞµÑ‡ĞµĞ½Ğ¸Ğµ + Ğ´Ğ¸ÑĞº + ĞºÑ€Ğ°Ñ‚ĞµÑ€Ñ‹
-                    const moonG = this.make.graphics({x:0, y:0, add:false});
-                    moonG.fillStyle(0xBFD7FF, 0.15); moonG.fillCircle(70, 70, 66);
-                    moonG.fillStyle(0xE8F1FF, 0.22); moonG.fillCircle(70, 70, 52);
-                    moonG.fillStyle(0xF5F3CE, 1); moonG.fillCircle(70, 70, 38);
-                    moonG.fillStyle(0xC9C6AE, 0.55);
-                    moonG.fillCircle(58, 60, 7); moonG.fillCircle(82, 78, 5);
-                    moonG.fillCircle(76, 52, 4); moonG.fillCircle(60, 84, 4); moonG.fillCircle(88, 62, 3);
-                    moonG.generateTexture('moon', 140, 140); moonG.destroy();
-
-                    // Ğ—Ğ²Ñ‘Ğ·Ğ´Ñ‹: Ğ¼Ğ°Ğ»ĞµĞ½ÑŒĞºĞ°Ñ (Ğ¸ÑĞºÑ€Ğ°) Ğ¸ Ğ±Ğ¾Ğ»ÑŒÑˆĞ°Ñ (Ñ‡ĞµÑ‚Ñ‹Ñ€Ñ‘Ñ…Ğ»ÑƒÑ‡ĞµĞ²Ğ°Ñ)
-                    const st = this.make.graphics({x:0, y:0, add:false});
-                    st.fillStyle(0xFFFFFF, 0.25); st.fillCircle(8, 8, 7);
-                    st.fillStyle(0xFFFFFF, 0.95);
-                    st.fillRect(7.2, 0.5, 1.6, 15); st.fillRect(0.5, 7.2, 15, 1.6);
-                    st.fillCircle(8, 8, 2.6);
-                    st.generateTexture('star', 16, 16); st.clear();
-                    st.fillStyle(0xFFFFFF, 0.3); st.fillCircle(12, 12, 11);
-                    st.fillStyle(0xFFF7D6, 1);
-                    st.fillRect(11, 0.5, 2, 23); st.fillRect(0.5, 11, 23, 2);
-                    st.fillCircle(12, 12, 3.5);
-                    st.generateTexture('starBig', 24, 24); st.destroy();
-
-                    // ĞŸĞ°Ğ´Ğ°ÑÑ‰Ğ°Ñ Ğ·Ğ²ĞµĞ·Ğ´Ğ°: Ğ³Ñ€Ğ°Ğ´Ğ¸ĞµĞ½Ñ‚Ğ½Ñ‹Ğ¹ Ñ…Ğ²Ğ¾ÑÑ‚ + ÑÑ€ĞºĞ°Ñ Ğ³Ğ¾Ğ»Ğ¾Ğ²Ğ°
-                    const mt = this.make.graphics({x:0, y:0, add:false});
-                    mt.fillGradientStyle(0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0, 1, 0, 1);
-                    mt.fillRect(0, 6, 148, 4);
-                    mt.fillStyle(0xBFD7FF, 0.5); mt.fillCircle(150, 8, 7);
-                    mt.fillStyle(0xFFFFFF, 1); mt.fillCircle(150, 8, 4);
-                    mt.generateTexture('meteor', 160, 16); mt.destroy();
-
-                    this.cameras.main.setBackgroundColor('#87CEEB');
-
-                    // 2. Ğ—Ğ²Ñ‘Ğ·Ğ´Ğ½Ğ¾Ğµ Ğ½ĞµĞ±Ğ¾ (ÑĞ¾Ğ·Ğ´Ğ°Ñ‘Ğ¼ Ğ”Ğ Ğ¿Ğ»Ğ°Ñ‚Ñ„Ğ¾Ñ€Ğ¼ Ğ¸ Ğ¾Ğ±Ğ»Ğ°ĞºĞ¾Ğ²: Ğ·Ğ²Ñ‘Ğ·Ğ´Ñ‹ Ğ½Ğ° Ğ·Ğ°Ğ´Ğ½ĞµĞ¼ Ğ¿Ğ»Ğ°Ğ½Ğµ)
-                    this.starField = this.add.container(0, 0);
-                    this.starField.setAlpha(0);
-                    const starTints = [0xFFFFFF, 0xCFE0FF, 0xFFE9C4, 0xD8CCFF];
-                    for (let i = 0; i < 110; i++) {
-                        const s = this.add.image(Math.random() * W, 10 + Math.random() * (H * 0.62), 'star');
-                        s.setScale(0.25 + Math.random() * 0.55);
-                        s.setTint(starTints[Math.floor(Math.random() * starTints.length)]);
-                        s.setAlpha(0.5 + Math.random() * 0.5);
-                        this.starField.add(s);
-                        this.tweens.add({ targets: s, alpha: 0.1 + Math.random() * 0.25, duration: 700 + Math.random() * 2200, yoyo: true, repeat: -1, delay: Math.random() * 2500, ease: 'Sine.easeInOut' });
-                    }
-                    for (let i = 0; i < 12; i++) {
-                        const s = this.add.image(Math.random() * W, 15 + Math.random() * (H * 0.5), 'starBig');
-                        const sc = 0.6 + Math.random() * 0.5;
-                        s.setScale(sc);
-                        s.setTint(starTints[Math.floor(Math.random() * starTints.length)]);
-                        this.starField.add(s);
-                        this.tweens.add({ targets: s, alpha: 0.35, scale: sc * 0.75, duration: 1200 + Math.random() * 1800, yoyo: true, repeat: -1, delay: Math.random() * 2000, ease: 'Sine.easeInOut' });
-                    }
-
-                    // 3. Ğ—ĞµĞ¼Ğ»Ñ Ğ¸ Ğ¿Ğ»Ğ°Ñ‚Ñ„Ğ¾Ñ€Ğ¼Ñ‹ (Ğ°ĞºĞºÑƒÑ€Ğ°Ñ‚Ğ½Ñ‹Ğµ)
-                    this.platforms = this.physics.add.staticGroup();
-                    this.platforms.create(W/2, H - 20, 'grass').setDisplaySize(W, 40).refreshBody();
-                    this.platforms.create(W/4, H - 200, 'grass').setDisplaySize(300, 32).refreshBody();
-                    this.platforms.create(W*0.75, H - 300, 'grass').setDisplaySize(300, 32).refreshBody();
-
-                    this.tree = this.add.image(120, H - 40, 'tree').setOrigin(0.5, 1);
-
-                    // 4. Ğ˜Ğ³Ñ€Ğ¾Ğº
-                    this.player = this.physics.add.sprite(100, H - 100, 'player');
-                    this.player.setBounce(0.1).setCollideWorldBounds(true).setDragX(1000);
-                    this.physics.add.collider(this.player, this.platforms);
-
-                    // 5. ĞĞ±Ğ»Ğ°ĞºĞ° (Ğ¿Ğ»Ñ‹Ğ²ÑƒÑ‚)
-                    this.clouds = [];
-                    for (let i = 0; i < 4; i++) {
-                        let c = this.add.image(Math.random() * W, Math.random() * (H/3) + 50, 'cloud').setScale(0.5 + Math.random()).setAlpha(0.7);
-                        this.clouds.push(c);
-                        this.tweens.add({
-                            targets: c,
-                            x: W + 200,
-                            duration: 30000 + Math.random() * 20000,
-                            repeat: -1,
-                            onRepeat: () => { c.x = -200; c.y = Math.random() * (H/3) + 50; }
-                        });
-                    }
-
-                    // 6. Ğ¢ĞµĞ½Ğ¸ (Ğ°ĞºĞºÑƒÑ€Ğ°Ñ‚Ğ½Ñ‹Ğµ, Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ñƒ Ğ¸Ğ³Ñ€Ğ¾ĞºĞ° Ğ¸ Ğ´ĞµÑ€ĞµĞ²Ğ°)
-                    this.playerShadow = this.add.ellipse(this.player.x, H - 38, 30, 10, 0x000000, 0.3);
-                    this.treeShadow = this.add.ellipse(120, H - 38, 40, 12, 0x000000, 0.3);
-
-                    // 7. Ğ¡Ğ¾Ğ»Ğ½Ñ†Ğµ, Ğ»ÑƒĞ½Ğ° Ğ¸ Ğ¿Ğ¾Ğ»Ğ½Ñ‹Ğ¹ Ñ†Ğ¸ĞºĞ» Ğ´Ğ½Ñ/Ğ½Ğ¾Ñ‡Ğ¸
-                    this.sun = this.add.image(-100, H, 'sun');
-                    this.moon = this.add.image(-100, H, 'moon').setAlpha(0);
-                    this.dayCount = 1;
-                    this.starVis = 0;
-                    this.cycleText = this.add.text(W / 2, 20, 'â˜€ï¸ Ğ”ĞµĞ½ÑŒ 1', { fontFamily: 'Rajdhani', fontSize: '28px', color: '#fff', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5, 0);
-                    this.tintables = [...this.clouds, this.tree, this.player, ...this.platforms.getChildren()];
-
-                    // ĞĞ±Ğ° ÑĞ²ĞµÑ‚Ğ¸Ğ»Ğ° Ğ´Ğ²Ğ¸Ğ¶ÑƒÑ‚ÑÑ Ğ¿Ğ¾ Ğ¾Ğ´Ğ¸Ğ½Ğ°ĞºĞ¾Ğ²Ğ¾Ğ¹ Ğ¿Ğ¾Ğ»ÑƒĞºÑ€ÑƒĞ³Ğ»Ğ¾Ğ¹ Ğ´ÑƒĞ³Ğµ
-                    const arcPos = (p) => ({
-                        x: -100 + (W + 200) * p,
-                        y: H - 80 - Math.sin(p * Math.PI) * (H - 200)
-                    });
-
-                    this.tweens.addCounter({
-                        from: 0, to: 1,
-                        duration: CYCLE_DURATION, // 40 ÑĞµĞº Ğ´ĞµĞ½ÑŒ + 40 ÑĞµĞº Ğ½Ğ¾Ñ‡ÑŒ
-                        repeat: -1,
-                        onRepeat: () => { this.dayCount++; },
-                        onUpdate: (tween) => {
-                            const t = tween.getValue();
-                            const isDay = t < 0.5;
-                            const p = isDay ? t * 2 : (t - 0.5) * 2; // Ñ„Ğ°Ğ·Ğ° ÑĞ²ĞµÑ‚Ğ¸Ğ»Ğ° 0..1
-                            const pos = arcPos(p);
-                            const active = isDay ? this.sun : this.moon;
-                            const idle = isDay ? this.moon : this.sun;
-                            active.setPosition(pos.x, pos.y);
-                            active.setAlpha(Math.min(1, Math.sin(p * Math.PI) * 5)); // Ğ¼ÑĞ³ĞºĞ¾Ğµ Ğ¿Ğ¾ÑĞ²Ğ»ĞµĞ½Ğ¸Ğµ Ñƒ Ğ³Ğ¾Ñ€Ğ¸Ğ·Ğ¾Ğ½Ñ‚Ğ°
-                            idle.setAlpha(0);
-                            idle.setPosition(-100, H);
-
-                            // Ğ¦Ğ²ĞµÑ‚ Ğ½ĞµĞ±Ğ° Ğ¿Ğ¾ ĞºĞ»ÑÑ‡ĞµĞ²Ñ‹Ğ¼ ĞºĞ°Ğ´Ñ€Ğ°Ğ¼ (Ñ€Ğ°ÑÑĞ²ĞµÑ‚ -> Ğ´ĞµĞ½ÑŒ -> Ğ·Ğ°ĞºĞ°Ñ‚ -> Ğ½Ğ¾Ñ‡ÑŒ -> Ñ€Ğ°ÑÑĞ²ĞµÑ‚)
-                            const sky = sampleSky(t);
-                            this.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(sky.r, sky.g, sky.b));
-
-                            // ĞÑĞ²ĞµÑ‰Ñ‘Ğ½Ğ½Ğ¾ÑÑ‚ÑŒ Ğ¸ Ğ²Ğ¸Ğ´Ğ¸Ğ¼Ğ¾ÑÑ‚ÑŒ Ğ·Ğ²Ñ‘Ğ·Ğ´
-                            const light = sampleLight(t);
-                            this.starVis = starVisibility(t);
-                            this.starField.setAlpha(this.starVis);
-
-                            // ĞĞ¾Ñ‡Ğ½Ğ¾Ğ¹ Ñ‚Ğ¸Ğ½Ñ‚ Ğ¼Ğ¸Ñ€Ğ°: Ğ¾Ğ±Ğ»Ğ°ĞºĞ°, Ğ´ĞµÑ€ĞµĞ²Ğ¾, Ğ¸Ğ³Ñ€Ğ¾Ğº Ğ¸ Ğ¿Ğ»Ğ°Ñ‚Ñ„Ğ¾Ñ€Ğ¼Ñ‹ Ñ‚ĞµĞ¼Ğ½ĞµÑÑ‚
-                            const tint = Phaser.Display.Color.GetColor(
-                                Math.round(lerp(95, 255, light)),
-                                Math.round(lerp(105, 255, light)),
-                                Math.round(lerp(150, 255, light))
-                            );
-                            for (const obj of this.tintables) { obj.setTint(tint); }
-
-                            // Ğ¢ĞµĞ½Ğ¸: Ğ´Ğ½Ñ‘Ğ¼ Ğ¾Ñ‚ ÑĞ¾Ğ»Ğ½Ñ†Ğ°, Ğ½Ğ¾Ñ‡ÑŒÑ ÑĞ»Ğ°Ğ±Ñ‹Ğµ Ğ»ÑƒĞ½Ğ½Ñ‹Ğµ
-                            const shadowOffset = (pos.x - W / 2) * 0.1;
-                            this.playerShadow.x = this.player.x + shadowOffset;
-                            this.treeShadow.x = 120 + shadowOffset;
-                            const shAlpha = 0.05 + 0.25 * light;
-                            this.playerShadow.setFillStyle(0x000000, shAlpha);
-                            this.treeShadow.setFillStyle(0x000000, shAlpha);
-
-                            // Ğ˜Ğ½Ğ´Ğ¸ĞºĞ°Ñ‚Ğ¾Ñ€ Ğ²Ñ€ĞµĞ¼ĞµĞ½Ğ¸ ÑÑƒÑ‚Ğ¾Ğº
-                            const label = (isDay ? 'â˜€ï¸ Ğ”ĞµĞ½ÑŒ ' : 'ğŸŒ™ ĞĞ¾Ñ‡ÑŒ ') + this.dayCount;
-                            if (this.cycleText.text !== label) { this.cycleText.setText(label); }
-                        }
-                    });
-
-                    // ĞŸĞ°Ğ´Ğ°ÑÑ‰Ğ¸Ğµ Ğ·Ğ²Ñ‘Ğ·Ğ´Ñ‹ (Ñ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ğ³Ğ»ÑƒĞ±Ğ¾ĞºĞ¾Ğ¹ Ğ½Ğ¾Ñ‡ÑŒÑ, ÑĞ»ÑƒÑ‡Ğ°Ğ¹Ğ½Ğ¾)
-                    this.time.addEvent({
-                        delay: 7000,
-                        loop: true,
-                        callback: () => { if (this.starVis > 0.6 && Math.random() < 0.7) { this.spawnMeteor(); } }
-                    });
-
-                    // 8. Ğ˜Ğ½Ñ‚ĞµÑ€Ñ„ĞµĞ¹Ñ
-                    this.add.text(20, 20, 'Ğ—Ğ´Ğ¾Ñ€Ğ¾Ğ²ÑŒĞµ: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
-                    this.add.text(W - 120, 20, 'Ğ’ ĞœĞ•ĞĞ®', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
-                        .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('MenuScene'));
-
-                    // 9. Ğ£Ğ¿Ñ€Ğ°Ğ²Ğ»ĞµĞ½Ğ¸Ğµ
-                    this.cursors = this.input.keyboard.createCursorKeys();
-                    this.keyA = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-                    this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-                    this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-                    this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-                }
-
-                spawnMeteor() {
-                    const W = this.scale.width, H = this.scale.height;
-                    const x0 = W * (0.2 + Math.random() * 0.6);
-                    const y0 = 30 + Math.random() * H * 0.25;
-                    const dir = Math.random() < 0.5 ? -1 : 1;
-                    const dist = 260 + Math.random() * 260;
-                    const ang = Phaser.Math.DegToRad(20 + Math.random() * 20);
-                    const dx = Math.cos(ang) * dist * dir;
-                    const dy = Math.sin(ang) * dist;
-                    const m = this.add.image(x0, y0, 'meteor').setOrigin(1, 0.5);
-                    m.setRotation(Math.atan2(dy, dx));
-                    m.setAlpha(0.9);
-                    this.tweens.add({
-                        targets: m,
-                        x: x0 + dx,
-                        y: y0 + dy,
-                        alpha: 0,
-                        duration: 800 + Math.random() * 500,
-                        ease: 'Cubic.easeOut',
-                        onComplete: () => m.destroy()
-                    });
-                }
-
-                update() {
-                    if (this.cursors.left.isDown || this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); }
-                    else if (this.cursors.right.isDown || this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
-                    else { this.player.setVelocityX(0); }
-
-                    if ((this.cursors.up.isDown || this.cursors.space.isDown || this.keyW.isDown) && this.player.body.blocked.down) {
-                        this.player.setVelocityY(-600);
-                    }
+            return { r: 135, g: 206, b: 235 };
+        }
+        function sampleLight(t) {
+            for (let i = 0; i < LIGHT_KEYS.length - 1; i++) {
+                const a = LIGHT_KEYS[i], b = LIGHT_KEYS[i + 1];
+                if (t >= a[0] && t <= b[0]) {
+                    const p = (t - a[0]) / ((b[0] - a[0]) || 1);
+                    return lerp(a[1], b[1], p);
                 }
             }
+            return 1;
+        }
+        function starVisibility(t) {
+            if (t < 0.5) return 0;
+            if (t < 0.6) return (t - 0.5) / 0.1;
+            if (t < 0.92) return 1;
+            return Math.max(0, (1 - t) / 0.08);
+        }
+        let audioCtx = null;
+        function getAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function beep(freqStart, freqEnd, dur, type, vol) {
+            const ctx = getAudio(); const t = ctx.currentTime;
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.type = type;
+            o.frequency.setValueAtTime(freqStart, t);
+            o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.start(t); o.stop(t + dur + 0.02);
+        }
+        function sfxJump() { beep(300, 620, 0.14, 'sine', 0.15); }
+        function sfxLand() { beep(200, 70, 0.1, 'triangle', 0.2); }
+        function sfxApple() { beep(880, 1320, 0.1, 'sine', 0.16); setTimeout(() => beep(1320, 1760, 0.1, 'sine', 0.14), 70); }
+        class MenuScene extends Phaser.Scene {
+            constructor() { super('MenuScene'); }
+            create() {
+                const cx = this.scale.width / 2, cy = this.scale.height / 2;
+                this.cameras.main.setBackgroundColor('#0b0f19');
+                const title = this.add.text(cx, cy - 200, 'CHRONO-CRAFT', {
+                    fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
+                    shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
+                }).setOrigin(0.5);
+                this.tweens.add({ targets: title, y: cy - 220, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+                this.createButton(cx, cy, 'Ğ˜Ğ“Ğ ĞĞ¢Ğ¬', () => this.scene.start('MainScene'));
+                this.createButton(cx, cy + 80, 'ĞĞĞ¡Ğ¢Ğ ĞĞ™ĞšĞ˜', () => this.showInfo('ĞĞĞ¡Ğ¢Ğ ĞĞ™ĞšĞ˜ (Ğ’ Ñ€Ğ°Ğ·Ñ€Ğ°Ğ±Ğ¾Ñ‚ĞºĞµ)'));
+                this.createButton(cx, cy + 160, 'Ğ”ĞĞ¡Ğ¢Ğ˜Ğ–Ğ•ĞĞ˜Ğ¯', () => this.showInfo('Ğ”ĞĞ¡Ğ¢Ğ˜Ğ–Ğ•ĞĞ˜Ğ¯ (Ğ’ Ñ€Ğ°Ğ·Ñ€Ğ°Ğ±Ğ¾Ñ‚ĞºĞµ)'));
+            }
+            createButton(x, y, text, onClick) {
+                const bg = this.add.graphics();
+                bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
+                const btnText = this.add.text(0, 0, text, { fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+                const container = this.add.container(x, y, [bg, btnText]);
+                container.setSize(300, 50);
+                container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
+                container.on('pointerover', () => { this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); bg.clear(); bg.fillStyle(0x6750A4, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
+                container.on('pointerout', () => { this.tweens.add({ targets: container, scale: 1, duration: 200 }); bg.clear(); bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
+                container.on('pointerdown', onClick);
+            }
+            showInfo(text) {
+                const cx = this.scale.width / 2, cy = this.scale.height / 2;
+                const overlay = this.add.graphics().fillStyle(0x000000, 0.9).fillRect(0, 0, this.scale.width, this.scale.height);
+                overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.scale.width, this.scale.height), Phaser.Geom.Rectangle.Contains);
+                const t = this.add.text(cx, cy - 50, text, { fontFamily: 'Rajdhani', fontSize: '40px', color: '#fff', align: 'center' }).setOrigin(0.5);
+                const closeBtn = this.add.text(cx, cy + 100, '[ ĞĞĞ—ĞĞ” ]', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#D0BCFF' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+                closeBtn.on('pointerdown', () => { overlay.destroy(); t.destroy(); closeBtn.destroy(); });
+            }
+        }
+        class MainScene extends Phaser.Scene {
+            constructor() { super('MainScene'); }
+            create() {
+                const W = this.scale.width, H = this.scale.height;
+                this.groundY = H - 40;
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x6B4423); g.fillRect(0, 0, 400, 80);
+                g.fillStyle(0x5A3A1E, 0.6);
+                for (let i = 0; i < 400; i += 40) { g.fillRect(i, 0, 20, 80); }
+                g.fillStyle(0x8A8A8A);
+                [[40,30,9],[120,50,7],[210,28,11],[300,55,8],[360,35,6]].forEach(([x,y,r]) => { g.fillCircle(x,y,r); });
+                g.fillStyle(0xB0B0B0, 0.7);
+                [[38,28,4],[118,48,3],[208,26,5],[298,53,3]].forEach(([x,y,r]) => { g.fillCircle(x,y,r); });
+                g.generateTexture('soil', 400, 80); g.clear();
+                g.fillStyle(0x2E8B22); g.fillRect(0, 12, 400, 18);
+                g.fillStyle(0x3CB043);
+                for (let i = 0; i < 80; i++) { const x = (i * 5) % 400; const h = 4 + (i % 4) * 2; g.fillRect(x, 12 - h, 2, h); }
+                g.fillStyle(0x228B22, 0.8); g.fillRect(0, 12, 400, 3);
+                g.generateTexture('grass_top', 400, 30); g.clear();
+                g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48);
+                g.fillStyle(0x60A5FA, 0.9); g.fillRect(4, 0, 8, 48);
+                g.fillStyle(0x1E40AF, 0.9); g.fillRect(22, 0, 8, 48);
+                g.fillStyle(0x0F172A); g.fillRect(0, 42, 32, 6);
+                g.fillStyle(0xFFFFFF); g.fillRect(8, 10, 5, 5); g.fillRect(19, 10, 5, 5);
+                g.generateTexture('player', 32, 48); g.clear();
+                g.fillStyle(0xE02020); g.fillCircle(15, 17, 13);
+                g.fillStyle(0x8a1000, 0.7); g.fillCircle(15, 20, 10);
+                g.fillStyle(0xFFFFFF, 0.5); g.fillCircle(11, 12, 4);
+                g.fillStyle(0x6B4423); g.fillRect(14, 2, 2, 6);
+                g.fillStyle(0x3CB043); g.fillCircle(19, 5, 3);
+                g.generateTexture('apple', 30, 30); g.clear();
+                g.fillStyle(0xFFFFFF, 0.92);
+                g.fillCircle(30, 32, 26); g.fillCircle(70, 22, 34); g.fillCircle(112, 32, 26);
+                g.fillCircle(52, 38, 22); g.fillCircle(92, 38, 20);
+                g.fillRoundedRect(16, 28, 118, 22, 11);
+                g.generateTexture('cloud', 150, 60); g.clear();
+                g.fillStyle(0x6B4423); g.fillRect(32, 55, 16, 95);
+                g.fillStyle(0x8B593B); g.fillRect(36, 55, 4, 95);
+                g.fillStyle(0x2E8B22);
+                [[40,48,34],[20,40,24],[60,44,24]].forEach(([x,y,r]) => g.fillCircle(x,y,r));
+                g.fillStyle(0x1A7A17, 0.5); g.fillCircle(40, 44, 18);
+                g.generateTexture('tree', 80, 150); g.clear();
+                g.fillStyle(0x6B4423); g.fillRect(32, 55, 16, 95);
+                g.fillStyle(0x8B593B); g.fillRect(36, 55, 4, 95);
+                g.fillStyle(0x2E8B22);
+                [[40,42,38],[18,34,26],[62,38,26],[12,58,22],[68,60,22]].forEach(([x,y,r]) => g.fillCircle(x,y,r));
+                g.fillStyle(0x1A7A17, 0.4); g.fillCircle(40, 38, 18);
+                [[24,40],[54,52],[14,62],[64,66],[40,72]].forEach(([x,y]) => {
+                    g.fillStyle(0xE02020); g.fillCircle(x, y, 6);
+                    g.fillStyle(0xFFFFFF, 0.5); g.fillCircle(x - 2, y - 2, 2);
+                });
+                g.generateTexture('apple_tree', 80, 150); g.clear();
+                g.fillStyle(0xFFFF00, 0.3); g.fillCircle(60, 60, 60);
+                g.fillStyle(0xFFDD33, 1); g.fillCircle(60, 60, 40);
+                g.fillStyle(0xFFFFFF, 0.35); g.fillCircle(50, 50, 14);
+                g.generateTexture('sun', 120, 120); g.clear();
+                g.fillStyle(0xFFEE66, 0.18);
+                for (let i = 0; i < 12; i++) {
+                    const ang = i * 30 * Math.PI / 180;
+                    const a2 = ang + 0.12, a3 = ang - 0.12;
+                    g.fillTriangle(
+                        110 + Math.cos(a3) * 46, 110 + Math.sin(a3) * 46,
+                        110 + Math.cos(a2) * 46, 110 + Math.sin(a2) * 46,
+                        110 + Math.cos(ang) * 108, 110 + Math.sin(ang) * 108
+                    );
+                }
+                g.generateTexture('sun_rays', 220, 220); g.clear();
+                g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(4, 4, 4);
+                g.generateTexture('particle', 8, 8); g.clear();
+                g.destroy();
+                const hG = this.make.graphics({ x: 0, y: 0, add: false });
+                hG.fillStyle(0x9C6B3F); hG.fillRect(10, 70, 140, 90);
+                hG.fillStyle(0x7A4F2A, 0.7);
+                for (let j = 70; j < 160; j += 12) { hG.fillRect(10, j, 140, 2); }
+                for (let i = 10; i < 150; i += 24) { hG.fillRect(i, 70, 2, 90); }
+                hG.fillStyle(0xB8860B); hG.fillTriangle(-6, 74, 80, 6, 166, 74);
+                hG.fillStyle(0xDAA520, 0.85); hG.fillTriangle(0, 72, 80, 14, 160, 72);
+                hG.fillStyle(0x8B6508, 0.6);
+                for (let i = 0; i < 12; i++) { hG.fillRect(8 + i * 13, 60, 3, 14); }
+                hG.fillStyle(0x5A3A1E); hG.fillRect(62, 108, 36, 52);
+                hG.fillStyle(0x3E2712); hG.fillRect(66, 112, 28, 48);
+                hG.fillStyle(0xFFD700); hG.fillCircle(90, 136, 2.5);
+                hG.fillStyle(0x87CEEB); hG.fillRect(112, 92, 30, 30);
+                hG.fillStyle(0x5A3A1E); hG.fillRect(125, 92, 3, 30); hG.fillRect(112, 105, 30, 3);
+                hG.fillStyle(0xFFFFFF, 0.3); hG.fillRect(114, 94, 10, 10);
+                hG.fillStyle(0x8A8A8A); hG.fillRect(118, 18, 16, 30);
+                hG.fillStyle(0x6A6A6A); hG.fillRect(116, 16, 20, 6);
+                hG.generateTexture('house', 160, 160); hG.destroy();
+                const moonG = this.make.graphics({ x: 0, y: 0, add: false });
+                moonG.fillStyle(0xBFD7FF, 0.15); moonG.fillCircle(70, 70, 66);
+                moonG.fillStyle(0xE8F1FF, 0.22); moonG.fillCircle(70, 70, 52);
+                moonG.fillStyle(0xF5F3CE, 1); moonG.fillCircle(70, 70, 38);
+                moonG.fillStyle(0xC9C6AE, 0.55);
+                moonG.fillCircle(58, 60, 7); moonG.fillCircle(82, 78, 5); moonG.fillCircle(76, 52, 4); moonG.fillCircle(60, 84, 4); moonG.fillCircle(88, 62, 3);
+                moonG.generateTexture('moon', 140, 140); moonG.destroy();
+                const st = this.make.graphics({ x: 0, y: 0, add: false });
+                st.fillStyle(0xFFFFFF, 0.25); st.fillCircle(8, 8, 7);
+                st.fillStyle(0xFFFFFF, 0.95); st.fillRect(7.2, 0.5, 1.6, 15); st.fillRect(0.5, 7.2, 15, 1.6); st.fillCircle(8, 8, 2.6);
+                st.generateTexture('star', 16, 16); st.clear();
+                st.fillStyle(0xFFFFFF, 0.3); st.fillB\˜ÛJL‹L‹LJNÂˆİ™š[İ[J‘‘Ñ‹JNÈİ™š[™Xİ
+LKK‹ŒÊNÈİ™š[™Xİ
+KLKŒËŠNÈİ™š[Ú\˜ÛJL‹L‹ËJNÂˆİ™Ù[™\˜]U^\™J	Üİ\šYÉË
+NÈİ™\İ›ŞJ
+NÂˆÛÛœİ]H\Ë›XZÙK™Ü˜\XÜÊÈˆNˆYˆ˜[ÙHJNÂˆ]™š[Ü˜YY[İ[J‘‘‘‘‘‹‘‘‘‘‘‹‘‘‘‘‘‹‘‘‘‘‘‹KJNÈ]™š[™Xİ
+‹M
+NÂˆ]™š[İ[J‘‘Ñ‘‹JNÈ]™š[Ú\˜ÛJMLÊNÂˆ]™š[İ[J‘‘‘‘‘‹JNÈ]™š[Ú\˜ÛJML
+NÂˆ]™Ù[™\˜]U^\™J	ÛY][Ü‰ËMŒMŠNÈ]™\İ›ŞJ
+NÂˆ\Ë˜Ø[Y\˜\Ë›XZ[‹œÙ]˜XÚÙÜ›İ[™ÛÛÜŠ	ÈÎĞÑQP‰ÊNÂˆ\Ëœİ\‘šY[H\Ë˜Y˜ÛÛZ[™\Š
+NÈ\Ëœİ\‘šY[œÙ][J
+NÂˆÛÛœİİ\•[ÈHÌ‘‘‘‘‘‹Ñ‘L‘‹‘‘NPÍĞÑ‘—NÂˆ›Üˆ
+]HHÈHLLÈJÊÊHÂˆÛÛœİÈH\Ë˜Yš[XYÙJX]œ˜[™ÛJ
+H
+ˆËL
+ÈX]œ˜[™ÛJ
+H
+ˆ
+
+ˆŒŠK	Üİ\‰ÊNÂˆËœÙ]ØØ[JŒH
+ÈX]œ˜[™ÛJ
+H
+ˆMJNÈËœÙ][
+İ\•[ÖÓX]™›ÛÜŠX]œ˜[™ÛJ
+H
+ˆ
+WJNÈËœÙ][JH
+ÈX]œ˜[™ÛJ
+H
+ˆJNÂˆ\Ëœİ\‘šY[˜Y
+ÊNÂˆ\ËÙY[œË˜Y
+È\™Ù]ÎˆË[NˆŒH
+ÈX]œ˜[™ÛJ
+H
+ˆŒK\˜][ÛˆÌ
+ÈX]œ˜[™ÛJ
+H
+ˆŒŒ[Ş[ÎˆYK™\X]ˆLK[^NˆX]œ˜[™ÛJ
+H
+ˆLX\ÙNˆ	ÔÚ[™K™X\ÙR[“İ]	ÈJNÂˆBˆ›Üˆ
+]HHÈHLÈJÊÊHÂˆÛÛœİÈH\Ë˜Yš[XYÙJX]œ˜[™ÛJ
+H
+ˆËMH
+ÈX]œ˜[™ÛJ
+H
+ˆ
+
+ˆJK	Üİ\šYÉÊNÂˆÛÛœİØÈHˆ
+ÈX]œ˜[™ÛJ
+H
+ˆNÈËœÙ]ØØ[JØÊNÈËœÙ][
+İ\•[ÖÓX]™›ÛÜŠX]œ˜[™ÛJ
+H
+ˆ
+WJNÂˆ\Ëœİ\‘šY[˜Y
+ÊNÂˆ\ËÙY[œË˜Y
+È\™Ù]ÎˆË[NˆŒÍKØØ[NˆØÈ
+ˆÍK\˜][ÛˆLŒ
+ÈX]œ˜[™ÛJ
+H
+ˆN[Ş[ÎˆYK™\X]ˆLK[^NˆX]œ˜[™ÛJ
+H
+ˆŒX\ÙNˆ	ÔÚ[™K™X\ÙR[“İ]	ÈJNÂˆBˆ\ËœÛÚ[H\Ë˜Y[TÜš]JHË	ÜÛÚ[	ÊKœÙ]ÜšYÚ[Š
+NÂˆ\Ëœ]›Ü›\ÈH\Ëœ\ÚXÜË˜Yœİ]XÑÜ›İ\
 
-            new Phaser.Game({
-                type: Phaser.AUTO,
-                width: window.innerWidth,
-                height: window.innerHeight,
-                parent: 'game-container',
-                backgroundColor: '#87CEEB',
-                scale: {
-                    mode: Phaser.Scale.RESIZE,
-                    autoCenter: Phaser.Scale.CENTER_BOTH
-                },
-                physics: { default: 'arcade', arcade: { gravity: { y: 1000 }, debug: false } },
-                scene: [MenuScene, MainScene]
-            });
-        };
-    </script>
-</body>
-</html>
+NÂˆ\Ëœ]›Ü›\Ë˜Ü™X]JÈÈ‹HÌ	ÙÜ˜\Ü×İÜ	ÊKœÙ]\Ü^TÚ^™JËŒ
+Kœ™Yœ™\Ú›ÙJ
+NÂˆ\Ëœ]›Ü›\Ë˜Ü™X]JÈÈHŒ	ÙÜ˜\Ü×İÜ	ÊKœÙ]\Ü^TÚ^™JÌ
+Kœ™Yœ™\Ú›ÙJ
+NÂˆ\Ëœ]›Ü›\Ë˜Ü™X]JÈ
+ˆÍKHÌ	ÙÜ˜\Ü×İÜ	ÊKœÙ]\Ü^TÚ^™JÌ
+Kœ™Yœ™\Ú›ÙJ
+NÂˆ\Ë™YHH\Ë˜Yš[XYÙJLŒ\Ë™Ü›İ[™K	İ™YIÊKœÙ]ÜšYÚ[ŠKJNÂˆ\Ëšİ\ÙHH\Ë˜Yš[XYÙJÌŒ\Ë™Ü›İ[™K	Úİ\ÙIÊKœÙ]ÜšYÚ[ŠKJNÂˆ\Ë˜\U™YHH\Ë˜Yš[XYÙJM\Ë™Ü›İ[™K	Ø\Wİ™YIÊKœÙ]ÜšYÚ[ŠKJNÂˆ\Ëœ^Y\ˆH\Ëœ\ÚXÜË˜YœÜš]JLHŒ	Ü^Y\‰ÊNÂˆ\Ëœ^Y\‹œÙ]›İ[˜ÙJ
+KœÙ]ÛÛYUÛÜ››İ[™ÊYJKœÙ]˜YÖ
+L
+NÂˆ\Ëœ\ÚXÜË˜Y˜ÛÛY\Š\Ëœ^Y\‹\Ëœ]›Ü›\ÊNÂˆ\Ëœ^Y\‹˜ÛŞ[İU[YHHÈ\Ëœ^Y\‹š[\Y™™\ˆHÈ\Ëœ^Y\‹š[\ÓYHÈ\Ëœ^Y\‹Ø\ÓÛ‘Ü›İ[™H˜[ÙNÂˆ\Ë˜ÛİYÈH×NÂˆ›Üˆ
+]HHÈHÈJÊÊHÂˆÛÛœİÈH\Ë˜Yš[XYÙJX]œ˜[™ÛJ
+H
+ˆËX]œ˜[™ÛJ
+H
+ˆ
+ÈÊH
+ÈL	ØÛİY	ÊKœÙ]ØØ[JH
+ÈX]œ˜[™ÛJ
+JKœÙ][JÍJNÂˆ\Ë˜ÛİYËœ\Ú
+ÊNÂˆ\ËÙY[œË˜Y
+È\™Ù]ÎˆËˆÈ
+ÈŒ\˜][ÛˆÌ
+ÈX]œ˜[™ÛJ
+H
+ˆŒ™\X]ˆLKÛ”™\X]ˆ
+
+HOˆÈËHLŒÈËHHX]œ˜[™ÛJ
+H
+ˆ
+ÈÊH
+ÈLÈHJNÂˆBˆ\Ëœİ[”˜^\ÈH\Ë˜Yš[XYÙJLL	Üİ[—Ü˜^\ÉÊKœÙ][J
+NÂˆ\Ëœİ[ˆH\Ë˜Yš[XYÙJLL	Üİ[‰ÊNÂˆ\Ë›[ÛÛˆH\Ë˜Yš[XYÙJLL	Û[ÛÛ‰ÊKœÙ][J
+NÂˆ\Ëœ^Y\”ÚYİÈH\Ë˜Y™[\ÙJ\Ëœ^Y\‹HÎÌLŒÊNÂˆ\Ë™YTÚYİÈH\Ë˜Y™[\ÙJLŒHÎL‹ŒÊNÂˆ\Ëšİ\ÙTÚYİÈH\Ë˜Y™[\ÙJÌŒHÎLŒM‹ŒÊNÂˆ\Ë˜\U™YTÚYİÈH\Ë˜Y™[\ÙJMHÎ‹L‹ŒÊNÂˆ\Ë˜Y^
+ŒŒ	ô%ô-4/´`4/´,´c4-NˆL	ËÈ›Û˜[Z[Nˆ	Ô˜Z™[šIË›ÛÚ^™Nˆ	ÌÌ	ËÛÛÜˆ	ÈÙ™™‰Ëİ›ÚÙNˆ	ÈÌ	Ëİ›ÚÙUXÚÛ™\ÜÎˆJNÂˆ\Ë˜\PÛİ[HÂˆ\Ë˜\U^H\Ë˜Y^
+ŒM‹	ü'ãcˆ4+ô,t.ô/´.´.ˆ	ËÈ›Û˜[Z[Nˆ	Ô˜Z™[šIË›ÛÚ^™Nˆ	Ì	ËÛÛÜˆ	ÈÙ™™‰Ëİ›ÚÙNˆ	ÈÌ	Ëİ›ÚÙUXÚÛ™\ÜÎˆJNÂˆ\Ë˜ŞXÛU^H\Ë˜Y^
+ÈÈ‹Œ	ø¦ ;î#È4%4-t/tcIËÈ›Û˜[Z[Nˆ	Ô˜Z™[šIË›ÛÚ^™Nˆ	Ì	ËÛÛÜˆ	ÈÙ™™‰Ëİ›ÚÙNˆ	ÈÌ	Ëİ›ÚÙUXÚÛ™\ÜÎˆJKœÙ]ÜšYÚ[ŠK
+NÂˆ\Ë˜Y^
+ÈHLŒŒ	ô$ˆ4'4%t't+‰ËÈ›Û˜[Z[Nˆ	Ô˜Z™[šIË›ÛÚ^™Nˆ	Ì	ËÛÛÜˆ	ÈÙ™™‰Ë˜XÚÙÜ›İ[™ÛÛÜˆ	ÈÌ	ËY[™ÎˆÈˆLNˆHHJBˆœÙ][\˜Xİ]™JÈ\ÙR[™İ\œÛÜˆYHJK›ÛŠ	ÜÚ[\™İÛ‰Ë
+
+HOˆ\ËœØÙ[™Kœİ\
+	ÓY[TØÙ[™IÊJNÂˆ\Ë˜\\ÈH\Ëœ\ÚXÜË˜Y™Ü›İ\
+
+NÂˆ\Ëœ\ÚXÜË˜Y˜ÛÛY\Š\Ë˜\\Ë\Ëœ]›Ü›\ÊNÂˆ\Ëœ\ÚXÜË˜Y›İ™\›\
+\Ëœ^Y\‹\Ë˜\\Ë
+^Y\‹\JHOˆÂˆÛÛœİ^H\K^HH\KNÂˆ\K™\İ›ŞJ
+NÂˆ\Ë˜\PÛİ[
+ÊÎÂˆ\Ë˜\U^œÙ]^
+	ü'ãcˆ4+ô,t.ô/´.´.ˆ	È
+È\Ë˜\PÛİ[
+NÂˆÙ\J
+NÂˆÛÛœİ\ÈH\Ë˜Y^
+^^HHL	ÊÌIËÈ›Û˜[Z[Nˆ	Ô˜Z™[šIË›ÛÚ^™Nˆ	Ì	ËÛÛÜˆ	ÈÍĞÑÌ	Ëİ›ÚÙNˆ	ÈÌ	Ëİ›ÚÙUXÚÛ™\ÜÎˆÈJKœÙ]ÜšYÚ[ŠJNÂˆ\ËÙY[œË˜Y
+È\™Ù]Îˆ\ËNˆ^HHL[Nˆ\˜][ÛˆŒX\ÙNˆ	ÔİÙ\‹™X\ÙSİ]	ËÛÛÛ\]Nˆ
+
+HOˆ\Ë™\İ›ŞJ
+HJNÂˆJNÂˆ\Ë[YK˜Y]™[
+È[^NˆÛÜˆYKØ[˜XÚÎˆ
+
+HOˆÂˆYˆ
+\Ë˜\\Ë˜Ûİ[Xİ]™JYJHˆ	‰ˆX]œ˜[™ÛJ
+HJHÂˆÛÛœİHH\Ë˜\\Ë˜Ü™X]JM
+È
+X]œ˜[™ÛJ
+HHJH
+ˆŒHML	Ø\IÊNÂˆKœÙ]›İ[˜ÙJŒÊKœÙ]ÛÛYUÛÜ››İ[™ÊYJNÂˆ\ËÙY[œË˜Y
+È\™Ù]ÎˆK[™ÛNˆÍŒ\˜][ÛˆÌ™\X]ˆLHJNÂˆBˆ_JNÂˆ\Ë™^PÛİ[HNÈ\Ëœİ\•š\ÈHÂˆ\Ë[X›\ÈHË‹‹\Ë˜ÛİYË\Ë™YK\Ë˜\U™YK\Ëšİ\ÙK\Ëœ^Y\‹‹‹\Ëœ]›Ü›\Ë™Ù]Ú[™[Š
+K\ËœÛÚ[NÂˆÛÛœİ\˜ÔÜÈH
+
+HOˆ
+ÈˆLL
+È
+È
+ÈŒ
+H
+ˆNˆHHX]œÚ[Š
+ˆX]”JH
+ˆ
+HŒ
+HJNÂˆ\ËÙY[œË˜YÛİ[\ŠÂˆœ›ÛNˆÎˆK\˜][ÛˆÖPÓWÑTUSÓ‹™\X]ˆLKˆÛ”™\X]ˆ
+
+HOˆÈ\Ë™^PÛİ[
+ÊÎÈKˆÛ•\]Nˆ
+ÙY[ŠHOˆÂˆÛÛœİHÙY[‹™Ù]˜[YJ
+NÂˆÛÛœİ\Ñ^HHNÂˆÛÛœİH\Ñ^HÈ
+ˆˆˆ
+HJH
+ˆÂˆÛÛœİÜÈH\˜ÔÜÊ
+NÂˆÛÛœİXİ]™HH\Ñ^HÈ\Ëœİ[ˆˆ\Ë›[ÛÛÂˆÛÛœİYHH\Ñ^HÈ\Ë›[ÛÛˆˆ\Ëœİ[ÂˆXİ]™KœÙ]ÜÚ][ÛŠÜËÜËJNÂˆXİ]™KœÙ][JX]›Z[ŠKX]œÚ[Š
+ˆX]”JH
+ˆJJNÂˆYKœÙ][J
+NÈYKœÙ]ÜÚ][ÛŠLL
+NÂˆYˆ
+\Ñ^JHÂˆ\Ëœİ[”˜^\ËœÙ]ÜÚ][ÛŠÜËÜËJNÂˆ\Ëœİ[”˜^\ËœÙ][JX]›Z[ŠKX]œÚ[Š
+ˆX]”JH
+ˆŠJNÂˆ\Ëœİ[”˜^\Ëœ›İ][Ûˆ
+ÏHŒÎÂˆH[ÙHÈ\Ëœİ[”˜^\ËœÙ][J
+NÈBˆÛÛœİÚŞHHØ[\TÚŞJ
+NÂˆ\Ë˜Ø[Y\˜\Ë›XZ[‹œÙ]˜XÚÙÜ›İ[™ÛÛÜŠ\Ù\‹‘\Ü^KÛÛÜ‹‘Ù]ÛÛÜŠÚŞKœ‹ÚŞK™ËÚŞK˜ŠJNÂˆÛÛœİYÚHØ[\SYÚ
+
+NÂˆ\Ëœİ\•š\ÈHİ\•š\ÚXš[]J
+NÂˆ\Ëœİ\‘šY[œÙ][J\Ëœİ\•š\ÊNÂˆÛÛœİ[H\Ù\‹‘\Ü^KÛÛÜ‹‘Ù]ÛÛÜŠX]œ›İ[™
+\œ
+MKMKYÚ
+JKX]œ›İ[™
+\œ
+LKMKYÚ
+JKX]œ›İ[™
+\œ
+MLMKYÚ
+JJNÂˆ›Üˆ
+ÛÛœİØšˆÙˆ\Ë[X›\ÊHÈØš‹œÙ][
+[
+NÈBˆÛÛœİÚYİÓÙ™œÙ]H
+ÜËHÈÈŠH
+ˆŒNÂˆ\Ëœ^Y\”ÚYİËH\Ëœ^Y\‹
+ÈÚYİÓÙ™œÙ]Âˆ\Ë™YTÚYİËHLŒ
+ÈÚYİÓÙ™œÙ]Âˆ\Ëšİ\ÙTÚYİËHÌŒ
+ÈÚYİÓÙ™œÙ]Âˆ\Ë˜\U™YTÚYİËHM
+ÈÚYİÓÙ™œÙ]ÂˆÛÛœİÚ[HHŒH
+ÈŒH
+ˆYÚÂˆ\Ëœ^Y\”ÚYİËœÙ]š[İ[JÚ[JNÂˆ\Ë™YTÚYİËœÙ]š[İ[JÚ[JNÂˆ\Ëšİ\ÙTÚYİËœÙ]š[İ[JÚ[JNÂˆ\Ë˜\U™YTÚYİËœÙ]š[İ[JÚ[JNÂˆÛÛœİX™[H
+\Ñ^HÈ	ø¦ ;î#È4%4-t/tc	Èˆ	ü'ã&H4't/´aôc	ÊH
+È\Ë™^PÛİ[ÂˆYˆ
+\Ë˜ŞXÛU^^OOHX™[
+HÈ\Ë˜ŞXÛU^œÙ]^
+X™[
+NÈBˆBˆJNÂˆ\Ë[YK˜Y]™[
+È[^NˆÌÛÜˆYKØ[˜XÚÎˆ
+
+HOˆÈYˆ
+\Ëœİ\•š\Èˆˆ	‰ˆX]œ˜[™ÛJ
+HÊHÈ\ËœÜ]Û“Y][ÜŠ
+NÈHHJNÂˆ\Ë˜İ\œÛÜœÈH\Ëš[œ]šÙ^X›Ø\™˜Ü™X]Pİ\œÛÜ’Ù^\Ê
+NÂˆ\ËšÙ^PHH\Ëš[œ]šÙ^X›Ø\™˜YÙ^J\Ù\‹’[œ]’Ù^X›Ø\™’Ù^PÛÙ\ËJNÂˆ\ËšÙ^QH\Ëš[œ]šÙ^X›Ø\™˜YÙ^J\Ù\‹’[œ]’Ù^X›Ø\™’Ù^PÛÙ\Ë‘
+NÂˆ\ËšÙ^UÈH\Ëš[œ]šÙ^X›Ø\™˜YÙ^J\Ù\‹’[œ]’Ù^X›Ø\™’Ù^PÛÙ\Ë•ÊNÂˆBˆÜ]X\Ú
+ŞŞJHÂˆ\Ëœ^Y\‹œÙ]ØØ[JŞŞJNÂˆ\ËÙY[œË˜Y
+È\™Ù]Îˆ\Ëœ^Y\‹ØØ[VˆKØØ[VNˆK\˜][ÛˆMLX\ÙNˆ	Ğ˜XÚË™X\ÙSİ]	ÈJNÂˆBˆ\]J
+HÂˆÛÛœİH\Ë™Ø[YK›ÛÜ™[NÂˆÛÛœİÛ‘Ü›İ[™H\Ëœ^Y\‹˜›ÙK˜›ØÚÙY™İÛÂˆYˆ
+Û‘Ü›İ[™
+HÈ\Ëœ^Y\‹˜ÛŞ[İU[YHHLÈ\Ëœ^Y\‹š[\ÓYHÈBˆ[ÙHÈ\Ëœ^Y\‹˜ÛŞ[İU[YHOHÈBˆÛÛœİ[\™\ÜÙYH\Ù\‹’[œ]’Ù^X›Ø\™’\İİÛŠ\Ë˜İ\œÛÜœË\
+H\Ù\‹’[œ]’Ù^X›Ø\™’\İİÛŠ\Ë˜İ\œÛÜœËœÜXÙJH\Ù\‹’[œ]’Ù^X›Ø\™’\İİÛŠ\ËšÙ^UÊNÂˆYˆ
+[\™\ÜÙY
+HÈ\Ëœ^Y\‹š[\Y™™\ˆHLŒÈH[ÙHÈ\Ëœ^Y\‹š[\Y™™\ˆOHÈBˆYˆ
+\Ëœ^Y\‹š[\Y™™\ˆˆ	‰ˆ
+\Ëœ^Y\‹˜ÛŞ[İU[YHˆ\Ëœ^Y\‹š[\ÓYˆ
+JHÂˆYˆ
+\Ëœ^Y\‹˜ÛŞ[İU[YHˆ
+HÂˆ\Ëœ^Y\‹œÙ]™[ØÚ]VJML
+NÈ\Ëœ^Y\‹˜ÛŞ[İU[YHHÈ\Ëœ^Y\‹š[\ÓYHNÂˆÙ[\
+
+NÈ\ËœÜ]Û‘\İ
+\Ëœ^Y\‹\Ë™Ü›İ[™JNÈ\ËœÜ]X\Ú
+ËKŒÊNÂˆH[ÙHÂˆ\Ëœ^Y\‹œÙ]™[ØÚ]VJMŒ
+NÈ\Ëœ^Y\‹š[\ÓYKNÂˆÙ[\
+
+NÈ\ËœÜ]X\Ú
+KŒŠNÂˆBˆ\Ëœ^Y\‹š[\Y™™\ˆHÂˆBˆYˆ
+\Ë˜İ\œÛÜœË›Yš\ÑİÛˆ\ËšÙ^PKš\ÑİÛŠHÈ\Ëœ^Y\‹œÙ]™[ØÚ]V
+LÌ
+NÈ\Ëœ^Y\‹œÙ]›\
+YJNÈBˆ[ÙHYˆ
+\Ë˜İ\œÛÜœËœšYÚš\ÑİÛˆ\ËšÙ^Qš\ÑİÛŠHÈ\Ëœ^Y\‹œÙ]™[ØÚ]V
+Ì
+NÈ\Ëœ^Y\‹œÙ]›\
+˜[ÙJNÈBˆ[ÙHÈ\Ëœ^Y\‹œÙ]™[ØÚ]V
+
+NÈBˆYˆ
+Û‘Ü›İ[™	‰ˆ]\Ëœ^Y\‹Ø\ÓÛ‘Ü›İ[™
+HÈÙ[™
+
+NÈ\ËœÜ]Û‘\İ
+\Ëœ^Y\‹\Ë™Ü›İ[™JNÈ\ËœÜ]X\Ú
+KŒËÊNÈBˆ\Ëœ^Y\‹Ø\ÓÛ‘Ü›İ[™HÛ‘Ü›İ[™ÂˆBˆÜ]Û‘\İ
+JHÂˆ›Üˆ
+]HHÈHÈJÊÊHÂˆÛÛœİH\Ë˜Yš[XYÙJK	Ü\XÛIÊKœÙ][J
+KœÙ][
+ÊNÂˆ\ËÙY[œË˜Y
+È\™Ù]Îˆˆ
+È
+X]œ˜[™ÛJ
+HHJH
+ˆNˆHHX]œ˜[™ÛJ
+H
+ˆM‹[NˆØØ[NˆŒË\˜][ÛˆÌ
+ÈX]œ˜[™ÛJ
+H
+ˆŒX\ÙNˆ	ÔİÙ\‹™X\ÙSİ]	ËÛÛÛ\]Nˆ
+
+HOˆ™\İ›ŞJ
+HJNÂˆBˆBˆÜ]Û“Y][ÜŠ
+HÂˆÛÛœİÈH\ËœØØ[KÚYH\ËœØØ[KšZYÚÂˆÛÛœİHÈ
+ˆ
+Œˆ
+ÈX]œ˜[™ÛJ
+H
+ˆŠKLHÌ
+ÈX]œ˜[™ÛJ
+H
+ˆ
+ˆŒNÂˆÛÛœİ\ˆHX]œ˜[™ÛJ
+HHÈLHˆNÂˆÛÛœİ\İHŒ
+ÈX]œ˜[™ÛJ
+H
+ˆŒÂˆÛÛœİ[™ÈH\Ù\‹“X]‘YÕÔ˜Y
+Œ
+ÈX]œ˜[™ÛJ
+H
+ˆŒ
+NÂˆÛÛœİHX]˜ÛÜÊ[™ÊH
+ˆ\İ
+ˆ\‹HHX]œÚ[Š[™ÊH
+ˆ\İÂˆÛÛœİHH\Ë˜Yš[XYÙJL	ÛY][Ü‰ÊKœÙ]ÜšYÚ[ŠKJNÂˆKœÙ]›İ][ÛŠX]˜][ŒŠK
+JNÈKœÙ][JJNÂˆ\ËÙY[œË˜Y
+È\™Ù]ÎˆKˆ
+ÈNˆL
+ÈK[Nˆ\˜][Ûˆ
+ÈX]œ˜[™ÛJ
+H
+ˆLX\ÙNˆ	ĞİXšXË™X\ÙSİ]	ËÛÛÛ\]Nˆ
+
+HOˆK™\İ›ŞJ
+HJNÂˆBˆBˆ™]È\Ù\‹‘Ø[YJÂˆ\Nˆ\Ù\‹UUËˆÚYˆÚ[™İËš[›™\•ÚYˆZYÚˆÚ[™İËš[›™\’ZYÚˆ\™[ˆ	ÙØ[YKXÛÛZ[™\‰Ëˆ˜XÚÙÜ›İ[™ÛÛÜˆ	ÈÎĞÑQP‰ËˆØØ[NˆÈ[ÙNˆ\Ù\‹”ØØ[K”‘TÒV‘K]]ĞÙ[\ˆ\Ù\‹”ØØ[KÑS•T—Ğ“ÕKˆ\ÚXÜÎˆÈY˜][ˆ	Ø\˜ØYIË\˜ØYNˆÈÜ˜]š]NˆÈNˆLKXYÎˆ˜[ÙHHKˆØÙ[™NˆÓY[TØÙ[™KXZ[”ØÙ[™WBˆJNÂˆÜØÜš\‚Ø›ÙO‚Ú[‚
