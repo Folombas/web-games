@@ -318,7 +318,12 @@
                     if ((this.cursors.up.isDown || this.cursors.space.isDown || this.keyW.isDown) && this.player.body.blocked.down) {
                         this.player.setVelocityY(-600);
                     }
-                }
+                
+        if (this.player.y > this.scale.height + 100) {
+            this.player.setPosition(100, this.scale.height - 140);
+            this.player.setVelocity(0, 0);
+        }
+}
             }
 
             new Phaser.Game({
