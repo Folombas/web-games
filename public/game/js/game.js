@@ -109,7 +109,20 @@
                     // 1. Генерация текстур
                     const g = this.make.graphics({x:0, y:0, add:false});
                     g.fillStyle(0x228B22); g.fillRect(0, 0, 400, 32); g.generateTexture('grass', 400, 32); g.clear();
-                    g.fillStyle(0xFFD700); g.slice(16, 16, 14, Phaser.Math.DegToRad(45), Phaser.Math.DegToRad(315), false); g.fillPath(); g.generateTexture('player', 32, 32); g.clear();
+                    g.fillStyle(0xFFD700);
+                    g.slice(24, 24, 20, Phaser.Math.DegToRad(45), Phaser.Math.DegToRad(315), false);
+                    g.fillPath();
+                    g.fillStyle(0x000000);
+                    g.fillCircle(32, 12, 5);
+                    g.generateTexture('player', 48, 48);
+                    g.clear();
+                    g.fillStyle(0xFFD700);
+                    g.slice(24, 24, 20, Phaser.Math.DegToRad(15), Phaser.Math.DegToRad(345), false);
+                    g.fillPath();
+                    g.fillStyle(0x000000);
+                    g.fillCircle(32, 12, 5);
+                    g.generateTexture('player_closed', 48, 48);
+                    g.clear();
                     g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
                     g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.clear();
                     g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); g.generateTexture('tree', 80, 150); g.destroy();
