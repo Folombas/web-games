@@ -17,480 +17,381 @@
     <div id="game-container"></div>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
     <script>
-        const CYCLE_DURATION = 80000;
-        const SKY_KEYS = [
-            [0.00, 255, 140, 0], [0.10, 135, 206, 235], [0.40, 135, 206, 235],
-            [0.50, 255, 120, 50], [0.57, 44, 42, 94], [0.66, 11, 16, 38],
-            [0.86, 8, 11, 30], [0.94, 44, 42, 94], [1.00, 255, 140, 0]
+        // ================= –û–ë–©–ò–ï –ö–û–ù–°–¢–ê–ù–¢–´ –ò –•–ï–õ–ü–ï–†–´ =================
+        const CYCLE_DURATION = 80000; // –¥–µ–Ω—å+–Ω–æ—á—å
+        const LIGHT_KEYS = [[0,0.35],[0.10,1],[0.40,1],[0.50,0.35],[0.58,0.08],[0.66,0],[0.88,0],[0.95,0.15],[1,0.35]];
+        function lerp(a,b,p){return a+(b-a)*p;}
+        function sampleLight(t){for(let i=0;i<LIGHT_KEYS.length-1;i++){const a=LIGHT_KEYS[i],b=LIGHT_KEYS[i+1];if(t>=a[0]&&t<=b[0]){const p=(t-a[0])/((b[0]-a[0])||1);return lerp(a[1],b[1],p);}}return 1;}
+        function starVisibility(t){if(t<0.5)return 0;if(t<0.6)return (t-0.5)/0.1;if(t<0.92)return 1;return Math.max(0,(1-t)/0.08);}
+        // –ó–≤—É–∫ (WebAudio, –±–µ–∑ —Ñ–∞–π–ª–æ–≤)
+        let audioCtx=null;
+        function getAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+        function beep(f0,f1,dur,type,vol){const c=getAudio(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.start(t);o.stop(t+dur+0.02);}
+        function sfxJump(){beep(300,620,0.14,'sine',0.15);}
+        function sfxLand(){beep(200,70,0.1,'triangle',0.2);}
+        function sfxPick(){beep(880,1320,0.1,'sine',0.16);}
+        function sfxHurt(){beep(220,90,0.2,'sawtooth',0.2);}
+        function sfxSeason(){beep(520,780,0.25,'sine',0.15);setTimeout(()=>beep(780,1040,0.25,'sine',0.12),120);}
+        // –ö–æ–Ω—Ñ–∏–≥—É—Ä–∞—Ü–∏—è —Å–µ–∑–æ–Ω–æ–≤
+        const SEASONS=[
+            {key:'spring',name:'–í–µ—Å–Ω–∞',emoji:'üå∏',day:[135,206,235],ground:[150,225,150],particle:'petal'},
+            {key:'summer',name:'–õ–µ—Ç–æ',emoji:'‚òÄÔ∏è',day:[80,180,255],ground:[160,230,120],particle:'spark'},
+            {key:'autumn',name:'–û—Å–µ–Ω—å',emoji:'üçÇ',day:[200,140,90],ground:[190,150,95],particle:'leaf'},
+            {key:'winter',name:'–ó–∏–º–∞',emoji:'‚ùÑÔ∏è',day:[90,110,150],ground:[225,230,240],particle:'snow'}
         ];
-        const LIGHT_KEYS = [
-            [0.00, 0.35], [0.10, 1], [0.40, 1], [0.50, 0.35], [0.58, 0.08],
-            [0.66, 0], [0.88, 0], [0.95, 0.15], [1.00, 0.35]
-        ];
-        function lerp(a, b, p) { return a + (b - a) * p; }
-        function sampleSky(t) {
-            for (let i = 0; i < SKY_KEYS.length - 1; i++) {
-                const a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
-                if (t >= a[0] && t <= b[0]) {
-                    const p = (t - a[0]) / ((b[0] - a[0]) || 1);
-                    return { r: Math.round(lerp(a[1], b[1], p)), g: Math.round(lerp(a[2], b[2], p)), b: Math.round(lerp(a[3], b[3], p)) };
-                }
-            }
-            return { r: 135, g: 206, b: 235 };
-        }
-        function sampleLight(t) {
-            for (let i = 0; i < LIGHT_KEYS.length - 1; i++) {
-                const a = LIGHT_KEYS[i], b = LIGHT_KEYS[i + 1];
-                if (t >= a[0] && t <= b[0]) {
-                    const p = (t - a[0]) / ((b[0] - a[0]) || 1);
-                    return lerp(a[1], b[1], p);
-                }
-            }
-            return 1;
-        }
-        function starVisibility(t) {
-            if (t < 0.5) return 0;
-            if (t < 0.6) return (t - 0.5) / 0.1;
-            if (t < 0.92) return 1;
-            return Math.max(0, (1 - t) / 0.08);
-        }
-        let audioCtx = null;
-        function getAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            return audioCtx;
-        }
-        function beep(freqStart, freqEnd, dur, type, vol) {
-            const ctx = getAudio(); const t = ctx.currentTime;
-            const o = ctx.createOscillator(); const g = ctx.createGain();
-            o.connect(g); g.connect(ctx.destination);
-            o.type = type;
-            o.frequency.setValueAtTime(freqStart, t);
-            o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-            g.gain.setValueAtTime(vol, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            o.start(t); o.stop(t + dur + 0.02);
-        }
-        function sfxJump() { beep(300, 620, 0.14, 'sine', 0.15); }
-        function sfxLand() { beep(200, 70, 0.1, 'triangle', 0.2); }
-        function sfxApple() { beep(880, 1320, 0.1, 'sine', 0.16); setTimeout(() => beep(1320, 1760, 0.1, 'sine', 0.14), 70); }
+        const SEASON_DURATION=30000; // –∞–≤—Ç–æ-—Å–º–µ–Ω–∞ –∫–∞–∂–¥—ã–µ 30 c
+        const SEASON_BONUS_GOAL=10;  // –∏–ª–∏ –ø–æ—Å–ª–µ 10 –±–æ–Ω—É—Å–æ–≤
+
+        // ================= –ú–ï–ù–Æ =================
         class MenuScene extends Phaser.Scene {
-            constructor() { super('MenuScene'); }
-            create() {
-                const cx = this.scale.width / 2, cy = this.scale.height / 2;
+            constructor(){super('MenuScene');}
+            create(){
+                const cx=this.scale.width/2,cy=this.scale.height/2;
                 this.cameras.main.setBackgroundColor('#0b0f19');
-                const title = this.add.text(cx, cy - 200, 'CHRONO-CRAFT', {
-                    fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
-                    shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
-                }).setOrigin(0.5);
-                this.tweens.add({ targets: title, y: cy - 220, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-                this.createButton(cx, cy, '–ò–ì–†–ê–¢–¨', () => this.scene.start('MainScene'));
-                this.createButton(cx, cy + 80, '–ù–ê–°–¢–†–û–ô–ö–ò', () => this.showInfo('–ù–ê–°–¢–†–û–ô–ö–ò (–í —Ä–∞–∑—Ä–∞–±–æ—Ç–∫–µ)'));
-                this.createButton(cx, cy + 160, '–î–û–°–¢–ò–ñ–ï–ù–ò–Ø', () => this.showInfo('–î–û–°–¢–ò–ñ–ï–ù–ò–Ø (–í —Ä–∞–∑—Ä–∞–±–æ—Ç–∫–µ)'));
+                const title=this.add.text(cx,cy-200,'CHRONO-CRAFT',{fontFamily:'Orbitron',fontSize:'80px',color:'#D0BCFF',stroke:'#381E72',strokeThickness:8,shadow:{offsetX:0,offsetY:10,color:'#000',blur:20,stroke:true,fill:true}}).setOrigin(0.5);
+                this.tweens.add({targets:title,y:cy-220,duration:2000,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+                this.btn(cx,cy,'–ò–ì–†–ê–¢–¨',()=>this.scene.start('MainScene'));
+                this.btn(cx,cy+80,'–ù–ê–°–¢–†–û–ô–ö–ò',()=>this.info('–ù–ê–°–¢–†–û–ô–ö–ò (–í —Ä–∞–∑—Ä–∞–±–æ—Ç–∫–µ)'));
+                this.btn(cx,cy+160,'–î–û–°–¢–ò–ñ–ï–ù–ò–Ø',()=>this.info('–î–û–°–¢–ò–ñ–ï–ù–ò–Ø (–í —Ä–∞–∑—Ä–∞–±–æ—Ç–∫–µ)'));
             }
-            createButton(x, y, text, onClick) {
-                const bg = this.add.graphics();
-                bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
-                const btnText = this.add.text(0, 0, text, { fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
-                const container = this.add.container(x, y, [bg, btnText]);
-                container.setSize(300, 50);
-                container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
-                container.on('pointerover', () => { this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); bg.clear(); bg.fillStyle(0x6750A4, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                container.on('pointerout', () => { this.tweens.add({ targets: container, scale: 1, duration: 200 }); bg.clear(); bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                container.on('pointerdown', onClick);
+            btn(x,y,text,cb){
+                const bg=this.add.graphics();bg.fillStyle(0x4F378B,1);bg.fillRoundedRect(-150,-25,300,50,10);
+                const t=this.add.text(0,0,text,{fontFamily:'Rajdhani',fontSize:'32px',fontStyle:'bold',color:'#fff'}).setOrigin(0.5);
+                const c=this.add.container(x,y,[bg,t]);c.setSize(300,50);
+                c.setInteractive(new Phaser.Geom.Rectangle(-150,-25,300,50),Phaser.Geom.Rectangle.Contains);
+                c.on('pointerover',()=>{this.tweens.add({targets:c,scale:1.1,duration:200});bg.clear();bg.fillStyle(0x6750A4,1);bg.fillRoundedRect(-150,-25,300,50,10);});
+                c.on('pointerout',()=>{this.tweens.add({targets:c,scale:1,duration:200});bg.clear();bg.fillStyle(0x4F378B,1);bg.fillRoundedRect(-150,-25,300,50,10);});
+                c.on('pointerdown',cb);
             }
-            showInfo(text) {
-                const cx = this.scale.width / 2, cy = this.scale.height / 2;
-                const overlay = this.add.graphics().fillStyle(0x000000, 0.9).fillRect(0, 0, this.scale.width, this.scale.height);
-                overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.scale.width, this.scale.height), Phaser.Geom.Rectangle.Contains);
-                const t = this.add.text(cx, cy - 50, text, { fontFamily: 'Rajdhani', fontSize: '40px', color: '#fff', align: 'center' }).setOrigin(0.5);
-                const closeBtn = this.add.text(cx, cy + 100, '[ –ù–ê–ó–ê–î ]', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#D0BCFF' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-                closeBtn.on('pointerdown', () => { overlay.destroy(); t.destroy(); closeBtn.destroy(); });
+            info(text){
+                const cx=this.scale.width/2,cy=this.scale.height/2;
+                const o=this.add.graphics().fillStyle(0,0.9).fillRect(0,0,this.scale.width,this.scale.height);
+                o.setInteractive(new Phaser.Geom.Rectangle(0,0,this.scale.width,this.scale.height),Phaser.Geom.Rectangle.Contains);
+                const t=this.add.text(cx,cy-50,text,{fontFamily:'Rajdhani',fontSize:'40px',color:'#fff',align:'center'}).setOrigin(0.5);
+                const b=this.add.text(cx,cy+100,'[ –ù–ê–ó–ê–î ]',{fontFamily:'Rajdhani',fontSize:'32px',color:'#D0BCFF'}).setOrigin(0.5).setInteractive({useHandCursor:true});
+                b.on('pointerdown',()=>{o.destroy();t.destroy();b.destroy();});
             }
         }
-        class MainScene extends Phaser.Scene {
-            constructor() { super('MainScene'); }
-            create() {
-                const W = this.scale.width, H = this.scale.height;
-                this.groundY = H - 40;
-                const g = this.make.graphics({ x: 0, y: 0, add: false });
-                g.fillStyle(0x6B4423); g.fillRect(0, 0, 400, 80);
-                g.fillStyle(0x5A3A1E, 0.6);
-                for (let i = 0; i < 400; i += 40) { g.fillRect(i, 0, 20, 80); }
-                g.fillStyle(0x8A8A8A);
-                [[40,30,9],[120,50,7],[210,28,11],[300,55,8],[360,35,6]].forEach(([x,y,r]) => { g.fillCircle(x,y,r); });
-                g.fillStyle(0xB0B0B0, 0.7);
-                [[38,28,4],[118,48,3],[208,26,5],[298,53,3]].forEach(([x,y,r]) => { g.fillCircle(x,y,r); });
-                g.generateTexture('soil', 400, 80); g.clear();
-                g.fillStyle(0x2E8B22); g.fillRect(0, 12, 400, 18);
-                g.fillStyle(0x3CB043);
-                for (let i = 0; i < 80; i++) { const x = (i * 5) % 400; const h = 4 + (i % 4) * 2; g.fillRect(x, 12 - h, 2, h); }
-                g.fillStyle(0x228B22, 0.8); g.fillRect(0, 12, 400, 3);
-                g.generateTexture('grass_top', 400, 30); g.clear();
-                g.fillStyle(0x3b82f6); g.fillRect(0, 0, 32, 48);
-                g.fillStyle(0x60A5FA, 0.9); g.fillRect(4, 0, 8, 48);
-                g.fillStyle(0x1E40AF, 0.9); g.fillRect(22, 0, 8, 48);
-                g.fillStyle(0x0F172A); g.fillRect(0, 42, 32, 6);
-                g.fillStyle(0xFFFFFF); g.fillRect(8, 10, 5, 5); g.fillRect(19, 10, 5, 5);
-                g.generateTexture('player', 32, 48); g.clear();
-                g.fillStyle(0xE02020); g.fillCircle(15, 17, 13);
-                g.fillStyle(0x8a1000, 0.7); g.fillCircle(15, 20, 10);
-                g.fillStyle(0xFFFFFF, 0.5); g.fillCircle(11, 12, 4);
-                g.fillStyle(0x6B4423); g.fillRect(14, 2, 2, 6);
-                g.fillStyle(0x3CB043); g.fillCircle(19, 5, 3);
-                g.generateTexture('apple', 30, 30); g.clear();
-                g.fillStyle(0xFFFFFF, 0.92);
-                g.fillCircle(30, 32, 26); g.fillCircle(70, 22, 34); g.fillCircle(112, 32, 26);
-                g.fillCircle(52, 38, 22); g.fillCircle(92, 38, 20);
-                g.fillRoundedRect(16, 28, 118, 22, 11);
-                g.generateTexture('cloud', 150, 60); g.clear();
-                g.fillStyle(0x6B4423); g.fillRect(32, 55, 16, 95);
-                g.fillStyle(0x8B593B); g.fillRect(36, 55, 4, 95);
-                g.fillStyle(0x2E8B22);
-                [[40,48,34],[20,40,24],[60,44,24]].forEach(([x,y,r]) => g.fillCircle(x,y,r));
-                g.fillStyle(0x1A7A17, 0.5); g.fillCircle(40, 44, 18);
-                g.generateTexture('tree', 80, 150); g.clear();
-                g.fillStyle(0x6B4423); g.fillRect(32, 55, 16, 95);
-                g.fillStyle(0x8B593B); g.fillRect(36, 55, 4, 95);
-                g.fillStyle(0x2E8B22);
-                [[40,42,38],[18,34,26],[62,38,26],[12,58,22],[68,60,22]].forEach(([x,y,r]) => g.fillCircle(x,y,r));
-                g.fillStyle(0x1A7A17, 0.4); g.fillCircle(40, 38, 18);
-                [[24,40],[54,52],[14,62],[64,66],[40,72]].forEach(([x,y]) => {
-                    g.fillStyle(0xE02020); g.fillCircle(x, y, 6);
-                    g.fillStyle(0xFFFFFF, 0.5); g.fillCircle(x - 2, y - 2, 2);
-                });
-                g.generateTexture('apple_tree', 80, 150); g.clear();
-                g.fillStyle(0xFFFF00, 0.3); g.fillCircle(60, 60, 60);
-                g.fillStyle(0xFFDD33, 1); g.fillCircle(60, 60, 40);
-                g.fillStyle(0xFFFFFF, 0.35); g.fillCircle(50, 50, 14);
-                g.generateTexture('sun', 120, 120); g.clear();
-                g.fillStyle(0xFFEE66, 0.18);
-                for (let i = 0; i < 12; i++) {
-                    const ang = i * 30 * Math.PI / 180;
-                    const a2 = ang + 0.12, a3 = ang - 0.12;
-                    g.fillTriangle(
-                        110 + Math.cos(a3) * 46, 110 + Math.sin(a3) * 46,
-                        110 + Math.cos(a2) * 46, 110 + Math.sin(a2) * 46,
-                        110 + Math.cos(ang) * 108, 110 + Math.sin(ang) * 108
-                    );
-                }
-                g.generateTexture('sun_rays', 220, 220); g.clear();
-                g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(4, 4, 4);
-                g.generateTexture('particle', 8, 8); g.clear();
+                // ================= –ú–ï–ù–ï–î–ñ–ï–† –°–ï–ó–û–ù–û–í =================
+        class SeasonManager {
+            constructor(scene){
+                this.scene=scene; this.W=scene.scale.width; this.H=scene.scale.height;
+                this.index=0; this.bonusCount=0; this.freezeUntil=0; this.boostUntil=0;
+                this.dayColor={r:SEASONS[0].day[0],g:SEASONS[0].day[1],b:SEASONS[0].day[2]};
+                this.groundColor={r:SEASONS[0].ground[0],g:SEASONS[0].ground[1],b:SEASONS[0].ground[2]};
+                                this.makeTextures(); this.makeEmitters(); this.makeGroups();
+                this.applySeason(0,true);
+            }
+            // –†–∞—Å—Å–≤–µ—Ç: –≤—ã–∑—ã–≤–∞–µ—Ç—Å—è MainScene –≤ onRepeat —Ü–∏–∫–ª–∞ –¥–Ω—è/–Ω–æ—á–∏.
+            onDawn(){
+                const sc=this.scene;
+                const ended=sc.dayCount;    // –¥–µ–Ω—å, –∫–æ—Ç–æ—Ä—ã–π —Ç–æ–ª—å–∫–æ —á—Ç–æ –∑–∞–≤–µ—Ä—à–∏–ª—Å—è
+                sc.dayCount++;              // –Ω–∞—Å—Ç—É–ø–∏–ª –Ω–æ–≤—ã–π –¥–µ–Ω—å
+                if(ended%5===0)this.next(); // —Å–µ–∑–æ–Ω = —Ä–æ–≤–Ω–æ 5 –¥–Ω–µ–π, —Å–º–µ–Ω–∞ –Ω–∞ —Ä–∞—Å—Å–≤–µ—Ç–µ
+                this.updateHud();
+            }
+            updateHud(){
+                const sc=this.scene,s=SEASONS[this.index];
+                const dayInSeason=((sc.dayCount-1)%5)+1;
+                sc.seasonText.setText(s.emoji+' '+s.name+' | –î–µ–Ω—å '+dayInSeason);
+            }
+            }
+            // --- –ø—Ä–æ—Ü–µ–¥—É—Ä–Ω—ã–µ —Ç–µ–∫—Å—Ç—É—Ä—ã —Å–µ–∑–æ–Ω–æ–≤ ---
+            makeTextures(){
+                const g=this.scene.make.graphics({x:0,y:0,add:false});
+                g.fillStyle(0xFFB7C5,0.95);g.fillCircle(6,6,5);g.generateTexture('petal',12,12);g.clear();
+                g.fillStyle(0xFFE066,0.9);g.fillCircle(5,5,4);g.generateTexture('spark',10,10);g.clear();
+                g.fillStyle(0xE07020,0.95);g.fillEllipse(7,5,12,7);g.generateTexture('leaf',14,10);g.clear();
+                g.fillStyle(0xFFFFFF,0.95);g.fillCircle(5,5,4);g.generateTexture('snow',10,10);g.clear();
+                g.fillStyle(0xFF69B4);g.fillCircle(12,12,10);g.fillStyle(0xFFD700);g.fillCircle(12,12,4);g.generateTexture('flower',24,24);g.clear();
+                g.fillStyle(0xD2A679);g.fillTriangle(6,14,18,14,12,26);g.fillStyle(0xBFEFFF);g.fillCircle(12,10,8);g.generateTexture('icecream',24,28);g.clear();
+                g.fillStyle(0xF5F5DC);g.fillRect(9,14,6,10);g.fillStyle(0x8B4513);g.fillEllipse(12,12,20,12);g.generateTexture('mushroom',24,24);g.clear();
+                g.fillStyle(0xFFFFFF);g.fillRect(11,2,2,20);g.fillRect(2,11,20,2);g.fillRect(5,5,14,2);g.fillRect(5,17,14,2);g.fillCircle(12,12,3);g.generateTexture('snowflake',24,24);g.clear();
+                g.fillStyle(0xFFD700);g.fillCircle(8,8,6);g.fillStyle(0x000000);g.fillRect(4,6,8,2);g.generateTexture('bee',16,16);g.clear();
+                g.fillStyle(0xFFC000);g.fillCircle(9,9,7);g.fillStyle(0x000000);g.fillRect(4,7,10,2);g.fillRect(4,11,10,2);g.generateTexture('wasp',18,18);g.clear();
+                g.fillStyle(0x101010);g.fillEllipse(12,10,20,10);g.fillTriangle(2,10,12,4,12,12);g.fillTriangle(22,10,12,4,12,12);g.fillStyle(0xFF8000);g.fillTriangle(20,9,26,10,20,12);g.generateTexture('crow',26,18);g.clear();
+                g.fillStyle(0xFFFFFF);g.fillCircle(14,20,10);g.fillCircle(14,8,7);g.fillStyle(0x606060);g.fillRect(8,0,12,6);g.fillStyle(0x000000);g.fillCircle(11,7,1.5);g.fillCircle(17,7,1.5);g.fillStyle(0xFF8000);g.fillTriangle(14,9,20,10,14,12);g.generateTexture('snowman',28,30);g.clear();
                 g.destroy();
-                const hG = this.make.graphics({ x: 0, y: 0, add: false });
-                hG.fillStyle(0x9C6B3F); hG.fillRect(10, 70, 140, 90);
-                hG.fillStyle(0x7A4F2A, 0.7);
-                for (let j = 70; j < 160; j += 12) { hG.fillRect(10, j, 140, 2); }
-                for (let i = 10; i < 150; i += 24) { hG.fillRect(i, 70, 2, 90); }
-                hG.fillStyle(0xB8860B); hG.fillTriangle(-6, 74, 80, 6, 166, 74);
-                hG.fillStyle(0xDAA520, 0.85); hG.fillTriangle(0, 72, 80, 14, 160, 72);
-                hG.fillStyle(0x8B6508, 0.6);
-                for (let i = 0; i < 12; i++) { hG.fillRect(8 + i * 13, 60, 3, 14); }
-                hG.fillStyle(0x5A3A1E); hG.fillRect(62, 108, 36, 52);
-                hG.fillStyle(0x3E2712); hG.fillRect(66, 112, 28, 48);
-                hG.fillStyle(0xFFD700); hG.fillCircle(90, 136, 2.5);
-                hG.fillStyle(0x87CEEB); hG.fillRect(112, 92, 30, 30);
-                hG.fillStyle(0x5A3A1E); hG.fillRect(125, 92, 3, 30); hG.fillRect(112, 105, 30, 3);
-                hG.fillStyle(0xFFFFFF, 0.3); hG.fillRect(114, 94, 10, 10);
-                hG.fillStyle(0x8A8A8A); hG.fillRect(118, 18, 16, 30);
-                hG.fillStyle(0x6A6A6A); hG.fillRect(116, 16, 20, 6);
-                hG.generateTexture('house', 160, 160); hG.destroy();
-                const moonG = this.make.graphics({ x: 0, y: 0, add: false });
-                moonG.fillStyle(0xBFD7FF, 0.15); moonG.fillCircle(70, 70, 66);
-                moonG.fillStyle(0xE8F1FF, 0.22); moonG.fillCircle(70, 70, 52);
-                moonG.fillStyle(0xF5F3CE, 1); moonG.fillCircle(70, 70, 38);
-                moonG.fillStyle(0xC9C6AE, 0.55);
-                moonG.fillCircle(58, 60, 7); moonG.fillCircle(82, 78, 5); moonG.fillCircle(76, 52, 4); moonG.fillCircle(60, 84, 4); moonG.fillCircle(88, 62, 3);
-                moonG.generateTexture('moon', 140, 140); moonG.destroy();
-                const st = this.make.graphics({ x: 0, y: 0, add: false });
-                st.fillStyle(0xFFFFFF, 0.25); st.fillCircle(8, 8, 7);
-                st.fillStyle(0xFFFFFF, 0.95); st.fillRect(7.2, 0.5, 1.6, 15); st.fillRect(0.5, 7.2, 15, 1.6); st.fillCircle(8, 8, 2.6);
-                st.generateTexture('star', 16, 16); st.clear();
-                st.fillStyle(0xFFFFFF, 0.3); st.fillB\ò€JLãLãLJN¬à›ôö[›[Jëëç—ãJN»›ôö[ôX›
-LKçKãå N»›ôö[ôX›
-çKLKåÀäN»›ôö[⁄\ò€JLãLãÀçJN¬à›ôŸ[ô\ò]U^\ôJ	‹›\êöY…Àçç
-N»›ô\›õﬁJ
-N¬à€€ú›]H\ÀõXZŸKô‹ò\X‹ »àNàYàò[ŸHJN¬à]ôö[‹òYY[ù›[JëëëëëãëëëëëãëëëëëãëëëëëãKJN»]ôö[ôX›
-ãM
-N¬à]ôö[›[Jëë—ëãçJN»]ôö[⁄\ò€JML N¬à]ôö[›[JëëëëëãJN»]ôö[⁄\ò€JML
-N¬à]ôŸ[ô\ò]U^\ôJ	€Y][‹âÀMåMäN»]ô\›õﬁJ
-N¬à\Àòÿ[Y\ò\ÀõXZ[ãúŸ]òX⁄Ÿ‹õ›[ô€€‹ä	»Œ–—QPâ N¬à\Àú›\ëöY[H\ÀòYò€€ùZ[ô\ä
-N»\Àú›\ëöY[úŸ][J
-N¬à€€ú››\ï[ù»HÃëëëëëã—ëLëãëëNPÕ–—ëóN¬àõ‹à
-]HH»HLL»J  H¬à€€ú›»H\ÀòYö[XYŸJX]úò[ô€J
-H
-àÀL
-»X]úò[ô€J
-H
-à
-
-àçåäK	‹›\â N¬àÀúŸ]ÿÿ[JåçH
-»X]úò[ô€J
-H
-àçMJN»ÀúŸ][ù
-›\ï[ù÷”X]ôõ€‹äX]úò[ô€J
-H
-à
-WJN»ÀúŸ][JçH
-»X]úò[ô€J
-H
-àçJN¬à\Àú›\ëöY[òY
- N¬à\ÀùŸY[úÀòY
-»\ôŸ]ŒàÀ[NàåH
-»X]úò[ô€J
-H
-àåçK\ò][€éàÃ
-»X]úò[ô€J
-H
-àåå[ﬁ[ŒàùYKô\X]àLK[^NàX]úò[ô€J
-H
-àçLX\ŸNà	‘⁄[ôKôX\ŸR[ì›]	»JN¬àBàõ‹à
-]HH»HLé»J  H¬à€€ú›»H\ÀòYö[XYŸJX]úò[ô€J
-H
-àÀMH
-»X]úò[ô€J
-H
-à
-
-àçJK	‹›\êöY… N¬à€€ú›ÿ»Hçà
-»X]úò[ô€J
-H
-àçN»ÀúŸ]ÿÿ[Jÿ N»ÀúŸ][ù
-›\ï[ù÷”X]ôõ€‹äX]úò[ô€J
-H
-à
-WJN¬à\Àú›\ëöY[òY
- N¬à\ÀùŸY[úÀòY
-»\ôŸ]ŒàÀ[NàåÕKÿÿ[Nàÿ»
-àçÕK\ò][€éàLå
-»X]úò[ô€J
-H
-àN[ﬁ[ŒàùYKô\X]àLK[^NàX]úò[ô€J
-H
-àåX\ŸNà	‘⁄[ôKôX\ŸR[ì›]	»JN¬àBà\Àú€⁄[H\ÀòYù[T‹ö]JHÀ	‹€⁄[	 KúŸ]‹öY⁄[ä
-N¬à\Àú]õ‹õ\»H\Àú\⁄X‹ÀòYú›]X—‹õ›\
-
-N¬à\Àú]õ‹õ\Àò‹ôX]J»»ãHÃ	Ÿ‹ò\‹◊›‹	 KúŸ]\‹^T⁄^ôJÀå
-KúôYúô\⁄õŸJ
-N¬à\Àú]õ‹õ\Àò‹ôX]J»»Hå	Ÿ‹ò\‹◊›‹	 KúŸ]\‹^T⁄^ôJÃç
-KúôYúô\⁄õŸJ
-N¬à\Àú]õ‹õ\Àò‹ôX]J»
-àçÕKHÃ	Ÿ‹ò\‹◊›‹	 KúŸ]\‹^T⁄^ôJÃç
-KúôYúô\⁄õŸJ
-N¬à\ÀùôYHH\ÀòYö[XYŸJLå\Àô‹õ›[ôK	›ôYI KúŸ]‹öY⁄[äçKJN¬à\Àö›\ŸHH\ÀòYö[XYŸJÃå\Àô‹õ›[ôK	⁄›\ŸI KúŸ]‹öY⁄[äçKJN¬à\Àò\UôYHH\ÀòYö[XYŸJM\Àô‹õ›[ôK	ÿ\W›ôYI KúŸ]‹öY⁄[äçKJN¬à\Àú^Y\àH\Àú\⁄X‹ÀòYú‹ö]JLHå	‹^Y\â N¬à\Àú^Y\ãúŸ]õ›[òŸJ
-KúŸ]€€YU€‹õõ›[ô ùYJKúŸ]òY÷
-L
-N¬à\Àú\⁄X‹ÀòYò€€Y\ä\Àú^Y\ã\Àú]õ‹õ\ N¬à\Àú^Y\ãò€ﬁ[›U[YHH»\Àú^Y\ãöù[\ùYôô\àH»\Àú^Y\ãöù[\”YùHé»\Àú^Y\ãùÿ\”€ë‹õ›[ôHò[ŸN¬à\Àò€›Y»H◊N¬àõ‹à
-]HH»H»J  H¬à€€ú›»H\ÀòYö[XYŸJX]úò[ô€J
-H
-àÀX]úò[ô€J
-H
-à
-» H
-»L	ÿ€›Y	 KúŸ]ÿÿ[JçH
-»X]úò[ô€J
-JKúŸ][JçÕJN¬à\Àò€›YÀú\⁄
- N¬à\ÀùŸY[úÀòY
-»\ôŸ]ŒàÀà»
-»å\ò][€éàÃ
-»X]úò[ô€J
-H
-àåô\X]àLK€îô\X]à
-
-HOà»ÀûHLå»ÀûHHX]úò[ô€J
-H
-à
-» H
-»L»HJN¬àBà\Àú›[îò^\»H\ÀòYö[XYŸJLL	‹›[ó‹ò^\… KúŸ][J
-N¬à\Àú›[àH\ÀòYö[XYŸJLL	‹›[â N¬à\Àõ[€€àH\ÀòYö[XYŸJLL	€[€€â KúŸ][J
-N¬à\Àú^Y\î⁄Y›»H\ÀòYô[\ŸJ\Àú^Y\ãûHŒÃLå N¬à\ÀùôYT⁄Y›»H\ÀòYô[\ŸJLåHŒLãå N¬à\Àö›\ŸT⁄Y›»H\ÀòYô[\ŸJÃåHŒLåMãå N¬à\Àò\UôYT⁄Y›»H\ÀòYô[\ŸJMHŒãLãå N¬à\ÀòYù^
-åå	Ù%Ù-4/¥`4/¥,¥c4-NàL	À»õ€ùò[Z[Nà	‘òZô[öIÀõ€ù⁄^ôNà	ÃÃ	À€€‹éà	»ŸôôâÀ›õ⁄ŸNà	»Ã	À›õ⁄ŸUX⁄€ô\‹ŒàJN¬à\Àò\P€›[ùH¬à\Àò\U^H\ÀòYù^
-åMã	¸'„cà4+Ù,t.Ù/¥.¥.à	À»õ€ùò[Z[Nà	‘òZô[öIÀõ€ù⁄^ôNà	Ãé	À€€‹éà	»ŸôôâÀ›õ⁄ŸNà	»Ã	À›õ⁄ŸUX⁄€ô\‹ŒàJN¬à\ÀòﬁX€U^H\ÀòYù^
-»»ãå	¯¶ ;Ó#»4%4-t/tcIÀ»õ€ùò[Z[Nà	‘òZô[öIÀõ€ù⁄^ôNà	Ãé	À€€‹éà	»ŸôôâÀ›õ⁄ŸNà	»Ã	À›õ⁄ŸUX⁄€ô\‹ŒàJKúŸ]‹öY⁄[äçK
-N¬à\ÀòYù^
-»HLåå	Ù$à4'4%t't+âÀ»õ€ùò[Z[Nà	‘òZô[öIÀõ€ù⁄^ôNà	Ãç	À€€‹éà	»ŸôôâÀòX⁄Ÿ‹õ›[ô€€‹éà	»Ã	ÀY[ôŒà»àLNàHHJBàúŸ][ù\òX›]ôJ»\ŸR[ô›\ú€‹éàùYHJKõ€ä	‹⁄[ù\ô›€âÀ
-
-HOà\ÀúÿŸ[ôKú›\ù
-	”Y[ùTÿŸ[ôI JN¬à\Àò\\»H\Àú\⁄X‹ÀòYô‹õ›\
-
-N¬à\Àú\⁄X‹ÀòYò€€Y\ä\Àò\\À\Àú]õ‹õ\ N¬à\Àú\⁄X‹ÀòYõ›ô\õ\
-\Àú^Y\ã\Àò\\À
-^Y\ã\JHOà¬à€€ú›^H\Kû^HH\KûN¬à\Kô\›õﬁJ
-N¬à\Àò\P€›[ù
- Œ¬à\Àò\U^úŸ]^
-	¸'„cà4+Ù,t.Ù/¥.¥.à	»
-»\Àò\P€›[ù
-N¬àŸû\J
-N¬à€€ú›\»H\ÀòYù^
-^^HHL	 ÃIÀ»õ€ùò[Z[Nà	‘òZô[öIÀõ€ù⁄^ôNà	Ãç	À€€‹éà	»Õ–—êÃ	À›õ⁄ŸNà	»Ã	À›õ⁄ŸUX⁄€ô\‹Œà»JKúŸ]‹öY⁄[äçJN¬à\ÀùŸY[úÀòY
-»\ôŸ]Œà\ÀNà^HHL[Nà\ò][€éàåX\ŸNà	‘›Ÿ\ãôX\ŸS›]	À€ê€€\]Nà
-
-HOà\Àô\›õﬁJ
-HJN¬àJN¬à\Àù[YKòY]ô[ù
-»[^Nà€‹àùYKÿ[òX⁄Œà
-
-HOà¬àYà
-\Àò\\Àò€›[ùX›]ôJùYJHà	âàX]úò[ô€J
-HéJH¬à€€ú›HH\Àò\\Àò‹ôX]JM
-»
-X]úò[ô€J
-HHçJH
-àåHML	ÿ\I N¬àKúŸ]õ›[òŸJå KúŸ]€€YU€‹õõ›[ô ùYJN¬à\ÀùŸY[úÀòY
-»\ôŸ]ŒàK[ô€NàÕå\ò][€éàÃô\X]àLHJN¬àBà_JN¬à\Àô^P€›[ùHN»\Àú›\ïö\»H¬à\Àù[ùXõ\»HÀããù\Àò€›YÀ\ÀùôYK\Àò\UôYK\Àö›\ŸK\Àú^Y\ãããù\Àú]õ‹õ\ÀôŸ]⁄[ô[ä
-K\Àú€⁄[N¬à€€ú›\ò‘‹»H
-
-HOà
-»àLL
-»
-»
-»å
-H
-àNàHHX]ú⁄[ä
-àX]îJH
-à
-Hå
-HJN¬à\ÀùŸY[úÀòY€›[ù\ä¬àúõ€NàŒàK\ò][€éà÷P”W—TêUS”ãô\X]àLKà€îô\X]à
-
-HOà»\Àô^P€›[ù
- Œ»Kà€ï\]Nà
-ŸY[äHOà¬à€€ú›HŸY[ãôŸ]ò[YJ
-N¬à€€ú›\—^HHçN¬à€€ú›H\—^H»
-ààà
-HçJH
-àé¬à€€ú›‹»H\ò‘‹ 
-N¬à€€ú›X›]ôHH\—^H»\Àú›[àà\Àõ[€€é¬à€€ú›YHH\—^H»\Àõ[€€àà\Àú›[é¬àX›]ôKúŸ]‹⁄][€ä‹Àû‹ÀûJN¬àX›]ôKúŸ][JX]õZ[äKX]ú⁄[ä
-àX]îJH
-àJJN¬àYKúŸ][J
-N»YKúŸ]‹⁄][€äLL
-N¬àYà
-\—^JH¬à\Àú›[îò^\ÀúŸ]‹⁄][€ä‹Àû‹ÀûJN¬à\Àú›[îò^\ÀúŸ][JX]õZ[äçKX]ú⁄[ä
-àX]îJH
-àäJN¬à\Àú›[îò^\Àúõ›][€à
-œHåŒ¬àH[ŸH»\Àú›[îò^\ÀúŸ][J
-N»Bà€€ú›⁄ﬁHHÿ[\T⁄ﬁJ
-N¬à\Àòÿ[Y\ò\ÀõXZ[ãúŸ]òX⁄Ÿ‹õ›[ô€€‹ä\Ÿ\ãë\‹^Kê€€‹ãëŸ]€€‹ä⁄ﬁKúã⁄ﬁKôÀ⁄ﬁKòäJN¬à€€ú›Y⁄Hÿ[\SY⁄
-
-N¬à\Àú›\ïö\»H›\ïö\⁄Xö[]J
-N¬à\Àú›\ëöY[úŸ][J\Àú›\ïö\ N¬à€€ú›[ùH\Ÿ\ãë\‹^Kê€€‹ãëŸ]€€‹äX]úõ›[ô
-\ú
-MKçMKY⁄
-JKX]úõ›[ô
-\ú
-LKçMKY⁄
-JKX]úõ›[ô
-\ú
-MLçMKY⁄
-JJN¬àõ‹à
-€€ú›ÿöàŸà\Àù[ùXõ\ H»ÿöãúŸ][ù
-[ù
-N»Bà€€ú›⁄Y›”ŸôúŸ]H
-‹ÀûH»»äH
-àåN¬à\Àú^Y\î⁄Y›ÀûH\Àú^Y\ãû
-»⁄Y›”ŸôúŸ]¬à\ÀùôYT⁄Y›ÀûHLå
-»⁄Y›”ŸôúŸ]¬à\Àö›\ŸT⁄Y›ÀûHÃå
-»⁄Y›”ŸôúŸ]¬à\Àò\UôYT⁄Y›ÀûHM
-»⁄Y›”ŸôúŸ]¬à€€ú›⁄[HHåH
-»åçH
-àY⁄¬à\Àú^Y\î⁄Y›ÀúŸ]ö[›[J⁄[JN¬à\ÀùôYT⁄Y›ÀúŸ]ö[›[J⁄[JN¬à\Àö›\ŸT⁄Y›ÀúŸ]ö[›[J⁄[JN¬à\Àò\UôYT⁄Y›ÀúŸ]ö[›[J⁄[JN¬à€€ú›Xô[H
-\—^H»	¯¶ ;Ó#»4%4-t/tc	»à	¸'„&H4't/¥aÙc	 H
-»\Àô^P€›[ù¬àYà
-\ÀòﬁX€U^ù^OOHXô[
-H»\ÀòﬁX€U^úŸ]^
-Xô[
-N»BàBàJN¬à\Àù[YKòY]ô[ù
-»[^NàÃ€‹àùYKÿ[òX⁄Œà
-
-HOà»Yà
-\Àú›\ïö\»àçà	âàX]úò[ô€J
-Hç H»\Àú‹]€ìY][‹ä
-N»HHJN¬à\Àò›\ú€‹ú»H\Àö[ú]öŸ^Xõÿ\ôò‹ôX]P›\ú€‹íŸ^\ 
-N¬à\ÀöŸ^PHH\Àö[ú]öŸ^Xõÿ\ôòYŸ^J\Ÿ\ãí[ú]íŸ^Xõÿ\ôíŸ^P€Ÿ\ÀêJN¬à\ÀöŸ^QH\Àö[ú]öŸ^Xõÿ\ôòYŸ^J\Ÿ\ãí[ú]íŸ^Xõÿ\ôíŸ^P€Ÿ\Àë
-N¬à\ÀöŸ^U»H\Àö[ú]öŸ^Xõÿ\ôòYŸ^J\Ÿ\ãí[ú]íŸ^Xõÿ\ôíŸ^P€Ÿ\Àï N¬àBà‹]X\⁄
-ﬁﬁJH¬à\Àú^Y\ãúŸ]ÿÿ[JﬁﬁJN¬à\ÀùŸY[úÀòY
-»\ôŸ]Œà\Àú^Y\ãÿÿ[VàKÿÿ[VNàK\ò][€éàMLX\ŸNà	–òX⁄ÀôX\ŸS›]	»JN¬àBà\]J
-H¬à€€ú›H\Àôÿ[YKõ€‹ô[N¬à€€ú›€ë‹õ›[ôH\Àú^Y\ãòõŸKòõÿ⁄ŸYô›€é¬àYà
-€ë‹õ›[ô
-H»\Àú^Y\ãò€ﬁ[›U[YHHL»\Àú^Y\ãöù[\”YùHé»Bà[ŸH»\Àú^Y\ãò€ﬁ[›U[YHOH»Bà€€ú›ù[\ô\‹ŸYH\Ÿ\ãí[ú]íŸ^Xõÿ\ôíù\››€ä\Àò›\ú€‹úÀù\
-H\Ÿ\ãí[ú]íŸ^Xõÿ\ôíù\››€ä\Àò›\ú€‹úÀú‹XŸJH\Ÿ\ãí[ú]íŸ^Xõÿ\ôíù\››€ä\ÀöŸ^U N¬àYà
-ù[\ô\‹ŸY
-H»\Àú^Y\ãöù[\ùYôô\àHLå»H[ŸH»\Àú^Y\ãöù[\ùYôô\àOH»BàYà
-\Àú^Y\ãöù[\ùYôô\àà	âà
-\Àú^Y\ãò€ﬁ[›U[YHà\Àú^Y\ãöù[\”Yùà
-JH¬àYà
-\Àú^Y\ãò€ﬁ[›U[YHà
-H¬à\Àú^Y\ãúŸ]ô[ÿ⁄]VJMçL
-N»\Àú^Y\ãò€ﬁ[›U[YHH»\Àú^Y\ãöù[\”YùHN¬àŸûù[\
-
-N»\Àú‹]€ë\›
-\Àú^Y\ãû\Àô‹õ›[ôJN»\Àú‹]X\⁄
-çÀKå N¬àH[ŸH¬à\Àú^Y\ãúŸ]ô[ÿ⁄]VJMå
-N»\Àú^Y\ãöù[\”YùKN¬àŸûù[\
-
-N»\Àú‹]X\⁄
-éKåäN¬àBà\Àú^Y\ãöù[\ùYôô\àH¬àBàYà
-\Àò›\ú€‹úÀõYùö\—›€à\ÀöŸ^PKö\—›€äH»\Àú^Y\ãúŸ]ô[ÿ⁄]V
-LÃ
-N»\Àú^Y\ãúŸ]õ\
-ùYJN»Bà[ŸHYà
-\Àò›\ú€‹úÀúöY⁄ö\—›€à\ÀöŸ^Qö\—›€äH»\Àú^Y\ãúŸ]ô[ÿ⁄]V
-Ã
-N»\Àú^Y\ãúŸ]õ\
-ò[ŸJN»Bà[ŸH»\Àú^Y\ãúŸ]ô[ÿ⁄]V
-
-N»BàYà
-€ë‹õ›[ô	âà]\Àú^Y\ãùÿ\”€ë‹õ›[ô
-H»Ÿû[ô
-
-N»\Àú‹]€ë\›
-\Àú^Y\ãû\Àô‹õ›[ôJN»\Àú‹]X\⁄
-KåÀç N»Bà\Àú^Y\ãùÿ\”€ë‹õ›[ôH€ë‹õ›[ô¬àBà‹]€ë\›
-JH¬àõ‹à
-]HH»Hé»J  H¬à€€ú›H\ÀòYö[XYŸJK	‹\ùX€I KúŸ][Jé
-KúŸ][ù
-êç N¬à\ÀùŸY[úÀòY
-»\ôŸ]Œàà
-»
-X]úò[ô€J
-HHçJH
-àNàHHX]úò[ô€J
-H
-àMã[Nàÿÿ[NàåÀ\ò][€éàÃ
-»X]úò[ô€J
-H
-àåX\ŸNà	‘›Ÿ\ãôX\ŸS›]	À€ê€€\]Nà
-
-HOàô\›õﬁJ
-HJN¬àBàBà‹]€ìY][‹ä
-H¬à€€ú›»H\Àúÿÿ[Kù⁄YH\Àúÿÿ[KöZY⁄¬à€€ú›H»
-à
-åà
-»X]úò[ô€J
-H
-àçäKLHÃ
-»X]úò[ô€J
-H
-à
-àåçN¬à€€ú›\àHX]úò[ô€J
-HçH»LHàN¬à€€ú›\›Hçå
-»X]úò[ô€J
-H
-àçå¬à€€ú›[ô»H\Ÿ\ãìX]ëY’‘òY
-å
-»X]úò[ô€J
-H
-àå
-N¬à€€ú›HX]ò€‹ [ô H
-à\›
-à\ãHHX]ú⁄[ä[ô H
-à\›¬à€€ú›HH\ÀòYö[XYŸJL	€Y][‹â KúŸ]‹öY⁄[äKçJN¬àKúŸ]õ›][€äX]ò][åäK
-JN»KúŸ][JéJN¬à\ÀùŸY[úÀòY
-»\ôŸ]ŒàKà
-»NàL
-»K[Nà\ò][€éà
-»X]úò[ô€J
-H
-àLX\ŸNà	–›XöXÀôX\ŸS›]	À€ê€€\]Nà
-
-HOàKô\›õﬁJ
-HJN¬àBàBàô]»\Ÿ\ãëÿ[YJ¬à\Nà\Ÿ\ãêUUÀà⁄Yà⁄[ô›Àö[õô\ï⁄YàZY⁄à⁄[ô›Àö[õô\íZY⁄à\ô[ùà	Ÿÿ[YKX€€ùZ[ô\âÀàòX⁄Ÿ‹õ›[ô€€‹éà	»Œ–—QPâÀàÿÿ[Nà»[ŸNà\Ÿ\ãîÿÿ[KîëT“VëK]]–Ÿ[ù\éà\Ÿ\ãîÿÿ[Kê—SïTó–ì’Kà\⁄X‹Œà»Yò][à	ÿ\òÿYIÀ\òÿYNà»‹ò]ö]Nà»NàLKXùYŒàò[ŸHHKàÿŸ[ôNà”Y[ùTÿŸ[ôKXZ[îÿŸ[ôWBàJN¬à‹ÿ‹ö\ÇèÿõŸOÇè⁄[Ç
+            }
+            // --- —ç–º–∏—Ç—Ç–µ—Ä—ã —á–∞—Å—Ç–∏—Ü (–ø–æ –æ–¥–Ω–æ–º—É –Ω–∞ —Å–µ–∑–æ–Ω) ---
+            makeEmitters(){
+                            makeEmitters(){
+                const W=this.W,H=this.H;
+                this.emitters={
+                    petal:this.scene.add.particles(0,0,'petal',{
+                        x:{min:0,max:W}, y:{min:-50,max:0},
+                        speedX:{min:-30,max:30}, speedY:{min:20,max:50}, gravityY:30,
+                        rotate:{min:0,max:360}, lifespan:{min:5000,max:8000},
+                        frequency:300, quantity:1,
+                        scale:{start:1,end:0.6}, alpha:{start:0.9,end:0.2}, emitting:false
+                    }),
+                    spark:this.scene.add.particles(0,0,'spark',{
+                        x:{min:0,max:W}, y:{min:200,max:H},
+                        speedX:{min:-10,max:10}, speedY:{min:-30,max:-10}, gravityY:-5,
+                        lifespan:{min:3000,max:5000}, frequency:250, quantity:1,
+                        scale:{start:0.6,end:1.2}, alpha:{start:0.2,end:0.8}, emitting:false
+                    }),
+                    leaf:this.scene.add.particles(0,0,'leaf',{
+                        x:{min:-100,max:0}, y:{min:0,max:H},
+                        speedX:{min:150,max:300}, speedY:{min:-20,max:20}, gravityY:150,
+                        rotate:{min:0,max:360}, lifespan:{min:3000,max:6000},
+                        frequency:200, quantity:2,
+                        scale:{start:0.8,end:0.4}, alpha:{start:1,end:0.3}, emitting:false
+                    }),
+                    snow:this.scene.add.particles(0,0,'snow',{
+                        x:{min:-100,max:W}, y:{min:-50,max:0},
+                        speedX:{min:80,max:200}, speedY:{min:100,max:200}, gravityY:100,
+                        rotate:{min:0,max:360}, lifespan:{min:4000,max:7000},
+                        frequency:100, quantity:3,
+                        scale:{start:1.2,end:0.5}, alpha:{start:1,end:0.4}, emitting:false
+                    })
+                };
+                this.activeEmitter=null;
+            }
+            setEmitterActive(seasonKey,active){
+                const map={spring:'petal',summer:'spark',autumn:'leaf',winter:'snow'};
+                const em=this.emitters[map[seasonKey]]; if(!em)return;
+                if(active){
+                    this.activeEmitter=em; em.setAlpha(0); em.start();
+                    this.scene.tweens.add({targets:em,alpha:1,duration:800});
+                }else{
+                    this.scene.tweens.add({targets:em,alpha:0,duration:600,onComplete:()=>em.stop()});
+                }
+            }
+            stopAllEmitters(){
+                Object.values(this.emitters).forEach(em=>{em.stop();em.setAlpha(0);});
+            }
+            }
+            makeGroups(){
+                this.bonusGroup=this.scene.physics.add.group();
+                this.enemyGroup=this.scene.physics.add.group();
+                this.scene.physics.add.collider(this.bonusGroup,this.scene.platforms);
+                this.scene.physics.add.collider(this.enemyGroup,this.scene.platforms);
+                this.scene.physics.add.overlap(this.scene.player,this.bonusGroup,(p,b)=>this.collect(b));
+                this.scene.physics.add.overlap(this.scene.player,this.enemyGroup,(p,e)=>this.hit(e));
+            }
+            next(){this.applySeason((this.index+1)%SEASONS.length,false);}
+            // --- –ø–ª–∞–≤–Ω—ã–π –ø–µ—Ä–µ—Ö–æ–¥: —á–∞—Å—Ç–∏—Ü—ã –≥–∞—Å–Ω—É—Ç -> –Ω–µ–±–æ –ø–µ—Ä–µ–∫—Ä–∞—à–∏–≤–∞–µ—Ç—Å—è -> –Ω–æ–≤—ã–µ —á–∞—Å—Ç–∏—Ü—ã/–≤—Ä–∞–≥–∏ ---
+            applySeason(i,instant){
+                const s=SEASONS[i]; this.index=i; this.bonusCount=0;
+                this.updateHud();
+                this.scene.bonusText.setText('–ë–æ–Ω—É—Å—ã: 0/'+SEASON_BONUS_GOAL);
+                const swap=()=>{
+                    this.bonusGroup.clear(true,true); this.enemyGroup.clear(true,true);
+                    if(this.spawnTimer)this.spawnTimer.remove();
+                    this.spawnTimer=this.scene.time.addEvent({delay:1600,loop:true,callback:()=>this.spawn()});
+                    const em=this.emitters[s.particle];
+                    if(this.activeEmitter&&this.activeEmitter!==em)this.activeEmitter.stop();
+                    this.activeEmitter=em; em.setAlpha(0); em.start();
+                    this.scene.tweens.add({targets:em,alpha:1,duration:800});
+                };
+                const recolor=()=>{
+                    const fromD={...this.dayColor},fromG={...this.groundColor};
+                    this.scene.tweens.addCounter({from:0,to:1,duration:instant?1:1200,onUpdate:tw=>{
+                        const p=tw.getValue();
+                        const cd=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(fromD.r,fromD.g,fromD.b),new Phaser.Display.Color(s.day[0],s.day[1],s.day[2]),100,p*100);
+                        const cg=Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(fromG.r,fromG.g,fromG.b),new Phaser.Display.Color(s.ground[0],s.ground[1],s.ground[2]),100,p*100);
+                        this.dayColor={r:Math.round(cd.r),g:Math.round(cd.g),b:Math.round(cd.b)};
+                        this.groundColor={r:Math.round(cg.r),g:Math.round(cg.g),b:Math.round(cg.b)};
+                    }});
+                };
+                if(instant){recolor();swap();return;}
+                sfxSeason();
+                if(this.activeEmitter){const oe=this.activeEmitter;this.scene.tweens.add({targets:oe,alpha:0,duration:600,onComplete:()=>oe.stop()});}
+                this.scene.time.delayedCall(600,recolor);
+                this.scene.time.delayedCall(1800,swap);
+            }
+            spawn(){
+                const s=SEASONS[this.index]; const W=this.W,H=this.H;
+                if(this.bonusGroup.countActive(true)<5){
+                    const tex={spring:'flower',summer:'icecream',autumn:'mushroom',winter:'snowflake'}[s.key];
+                    const b=this.bonusGroup.create(Phaser.Math.Between(60,W-60),H-120,tex);
+                    b.setBounce(0.3).setCollideWorldBounds(true); b.setData('kind',s.key);
+                }
+                if(this.enemyGroup.countActive(true)<4){
+                    const tex={spring:'bee',summer:'wasp',autumn:'crow',winter:'snowman'}[s.key];
+                    const e=this.enemyGroup.create(Phaser.Math.Between(60,W-60),s.key==='autumn'?40:H-140,tex);
+                    e.setData('kind',s.key); e.setCollideWorldBounds(true);
+                    if(s.key==='winter'){e.setBounce(0);e.setVelocityX(Phaser.Math.Between(0,1)?50:-50);}
+                    else{e.body.setAllowGravity(false);e.setBounce(1);}
+                }
+            }
+            collect(b){
+                const kind=b.getData('kind'); b.destroy(); sfxPick();
+                this.bonusCount++; this.scene.bonusText.setText('–ë–æ–Ω—É—Å—ã: '+this.bonusCount+'/'+SEASON_BONUS_GOAL);
+                const sc=this.scene;
+                if(kind==='spring'){sc.health=Math.min(100,sc.health+15);}
+                else if(kind==='summer'){this.boostUntil=sc.time.now+5000;}
+                else if(kind==='autumn'){sc.score+=50;}
+                else if(kind==='winter'){this.freezeUntil=sc.time.now+3000;}
+                sc.refreshHud();
+                if(this.bonusCount>=SEASON_BONUS_GOAL)this.next();
+            }
+            hit(e){
+                const sc=this.scene; if(sc.time.now<sc.invulnUntil||sc.time.now<this.freezeUntil)return;
+                sc.health-=15; sc.invulnUntil=sc.time.now+1000; sfxHurt();
+                sc.player.setVelocityY(-300); sc.player.setVelocityX(sc.player.x<e.x?-250:250);
+                sc.cameras.main.shake(120,0.004);
+                if(sc.health<=0){sc.health=100;sc.player.setPosition(100,sc.scale.height-200);}
+                sc.refreshHud();
+            }
+            update(){
+                const sc=this.scene,now=sc.time.now,player=sc.player;
+                const frozen=now<this.freezeUntil;
+                this.enemyGroup.children.iterate(e=>{
+                    if(!e)return; const k=e.getData('kind');
+                    if(frozen){e.setVelocity(0,0);e.setTint(0x9fd0ff);return;} else e.clearTint();
+                    if(k==='bee'){e.setVelocityX(Math.sin(now/300+e.x)*160);e.setVelocityY(Math.cos(now/250+e.y)*120);}
+                    else if(k==='wasp'){const a=Phaser.Math.Angle.Between(e.x,e.y,player.x,player.y);e.setVelocity(Math.cos(a)*140,Math.sin(a)*140);}
+                    else if(k==='crow'){const a=Phaser.Math.Angle.Between(e.x,e.y,player.x,player.y);e.setVelocity(Math.cos(a)*180,Math.sin(a)*180+60);}
+                    else if(k==='snowman'){if(e.body.blocked.left)e.setVelocityX(50);else if(e.body.blocked.right)e.setVelocityX(-50);else if(e.body.velocity.x===0)e.setVelocityX(50);}
+                });
+            }
+        }
+                // ================= –û–°–ù–û–í–ù–ê–Ø –°–¶–ï–ù–ê =================
+        class MainScene extends Phaser.Scene {
+            constructor(){super('MainScene');}
+            create(){
+                const W=this.scale.width,H=this.scale.height; this.groundY=H-40; const WORLD_W=W*this.WORLD_SCREENS; this.worldWidth=WORLD_W;
+                this.health=100; this.score=0; this.appleCount=0; this.invulnUntil=0; this.WORLD_SCREENS=4;
+                const g=this.make.graphics({x:0,y:0,add:false});
+                g.fillStyle(0x6B4423);g.fillRect(0,0,400,80);g.fillStyle(0x5A3A1E,0.6);
+                for(let i=0;i<400;i+=40)g.fillRect(i,0,20,80);
+                g.fillStyle(0x8A8A8A);[[40,30,9],[120,50,7],[210,28,11],[300,55,8],[360,35,6]].forEach(([x,y,r])=>g.fillCircle(x,y,r));
+                g.generateTexture('soil',400,80);g.clear();
+                g.fillStyle(0x2E8B22);g.fillRect(0,12,400,18);g.fillStyle(0x3CB043);
+                for(let i=0;i<80;i++){const x=(i*5)%400,h=4+(i%4)*2;g.fillRect(x,12-h,2,h);}
+                g.generateTexture('grass_top',400,30);g.clear();
+                g.fillStyle(0x3b82f6);g.fillRect(0,0,32,48);g.fillStyle(0x60A5FA,0.9);g.fillRect(4,0,8,48);g.fillStyle(0x1E40AF,0.9);g.fillRect(22,0,8,48);g.fillStyle(0x0F172A);g.fillRect(0,42,32,6);g.fillStyle(0xFFFFFF);g.fillRect(8,10,5,5);g.fillRect(19,10,5,5);
+                g.generateTexture('player',32,48);g.clear();
+                g.fillStyle(0xE02020);g.fillCircle(15,17,13);g.fillStyle(0xFFFFFF,0.5);g.fillCircle(11,12,4);g.fillStyle(0x6B4423);g.fillRect(14,2,2,6);
+                g.generateTexture('apple',30,30);g.clear();
+                g.fillStyle(0xFFFFFF,0.92);g.fillCircle(30,32,26);g.fillCircle(70,22,34);g.fillCircle(112,32,26);g.fillCircle(52,38,22);g.fillRoundedRect(16,28,118,22,11);
+                g.generateTexture('cloud',150,60);g.clear();
+                g.fillStyle(0x6B4423);g.fillRect(32,55,16,95);g.fillStyle(0x2E8B22);[[40,48,34],[20,40,24],[60,44,24]].forEach(([x,y,r])=>g.fillCircle(x,y,r));
+                g.generateTexture('tree',80,150);g.clear();
+                g.fillStyle(0x6B4423);g.fillRect(32,55,16,95);g.fillStyle(0x2E8B22);[[40,42,38],[18,34,26],[62,38,26],[12,58,22],[68,60,22]].forEach(([x,y,r])=>g.fillCircle(x,y,r));
+                [[24,40],[54,52],[14,62],[64,66],[40,72]].forEach(([x,y])=>{g.fillStyle(0xE02020);g.fillCircle(x,y,6);});
+                g.generateTexture('apple_tree',80,150);g.clear();
+                g.fillStyle(0xFFFF00,0.3);g.fillCircle(60,60,60);g.fillStyle(0xFFDD33,1);g.fillCircle(60,60,40);
+                g.generateTexture('sun',120,120);g.clear();
+                g.fillStyle(0xFFEE66,0.18);
+                for(let i=0;i<12;i++){const a=i*30*Math.PI/180,a2=a+0.12,a3=a-0.12;g.fillTriangle(110+Math.cos(a3)*46,110+Math.sin(a3)*46,110+Math.cos(a2)*46,110+Math.sin(a2)*46,110+Math.cos(a)*108,110+Math.sin(a)*108);}
+                g.generateTexture('sun_rays',220,220);g.clear();
+                g.fillStyle(0xFFFFFF,0.9);g.fillCircle(4,4,4);g.generateTexture('particle',8,8);g.clear();g.destroy();
+                const hG=this.make.graphics({x:0,y:0,add:false});
+                hG.fillStyle(0x9C6B3F);hG.fillRect(10,70,140,90);hG.fillStyle(0x7A4F2A,0.7);
+                for(let j=70;j<160;j+=12)hG.fillRect(10,j,140,2);
+                hG.fillStyle(0xB8860B);hG.fillTriangle(-6,74,80,6,166,74);hG.fillStyle(0xDAA520,0.85);hG.fillTriangle(0,72,80,14,160,72);
+                hG.fillStyle(0x5A3A1E);hG.fillRect(62,108,36,52);hG.fillStyle(0xFFD700);hG.fillCircle(90,136,2.5);
+                hG.fillStyle(0x87CEEB);hG.fillRect(112,92,30,30);hG.fillStyle(0x5A3A1E);hG.fillRect(125,92,3,30);hG.fillRect(112,105,30,3);
+                hG.fillStyle(0x8A8A8A);hG.fillRect(118,18,16,30);
+                hG.generateTexture('house',160,160);hG.destroy();
+                const mG=this.make.graphics({x:0,y:0,add:false});
+                mG.fillStyle(0xBFD7FF,0.15);mG.fillCircle(70,70,66);mG.fillStyle(0xF5F3CE,1);mG.fillCircle(70,70,38);mG.fillStyle(0xC9C6AE,0.55);mG.fillCircle(58,60,7);mG.fillCircle(82,78,5);mG.fillCircle(76,52,4);
+                mG.generateTexture('moon',140,140);mG.destroy();
+                const st=this.make.graphics({x:0,y:0,add:false});
+                st.fillStyle(0xFFFFFF,0.95);st.fillRect(7.2,0.5,1.6,15);st.fillRect(0.5,7.2,15,1.6);st.fillCircle(8,8,2.6);st.generateTexture('star',16,16);st.clear();
+                st.fillStyle(0xFFF7D6,1);st.fillRect(11,0.5,2,23);st.fillRect(0.5,11,23,2);st.fillCircle(12,12,3.5);st.generateTexture('starBig',24,24);st.destroy();
+                const mt=this.make.graphics({x:0,y:0,add:false});
+                mt.fillGradientStyle(0xFFFFFF,0xFFFFFF,0xFFFFFF,0xFFFFFF,0,1,0,1);mt.fillRect(0,6,148,4);mt.fillStyle(0xFFFFFF,1);mt.fillCircle(150,8,4);
+                mt.generateTexture('meteor',160,16);mt.destroy();
+                this.cameras.main.setBackgroundColor('#87CEEB');
+                this.starField=this.add.container(0,0);this.starField.setAlpha(0);
+                const tints=[0xFFFFFF,0xCFE0FF,0xFFE9C4,0xD8CCFF];
+                for(let i=0;i<110;i++){const s=this.add.image(Math.random()*W,10+Math.random()*(H*0.62),'star');s.setScale(0.25+Math.random()*0.55);s.setTint(tints[Math.floor(Math.random()*4)]);this.starField.add(s);this.tweens.add({targets:s,alpha:0.15,duration:700+Math.random()*2200,yoyo:true,repeat:-1,delay:Math.random()*2500,ease:'Sine.easeInOut'});}
+                for(let i=0;i<12;i++){const s=this.add.image(Math.random()*W,15+Math.random()*(H*0.5),'starBig');const sc=0.6+Math.random()*0.5;s.setScale(sc);this.starField.add(s);this.tweens.add({targets:s,alpha:0.35,scale:sc*0.75,duration:1200+Math.random()*1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});}
+                this.soil=this.add.tileSprite(0, H-40, WORLD_W, 40, 'soil').setOrigin(0,0);
+                this.platforms=this.physics.add.staticGroup();
+                this.platforms.create(WORLD_W/2, H-30, 'grass_top').setDisplaySize(WORLD_W, 20).refreshBody();
+                this.platforms.create(W/4,H-200,'grass_top').setDisplaySize(300,24).refreshBody();
+                this.platforms.create(W*0.75,H-300,'grass_top').setDisplaySize(300,24).refreshBody();
+                this.tree=this.add.image(120,this.groundY,'tree').setOrigin(0.5,1);
+                this.house=this.add.image(320,this.groundY,'house').setOrigin(0.5,1);
+                this.appleTree=this.add.image(540,this.groundY,'apple_tree').setOrigin(0.5,1);
+                this.player=this.physics.add.sprite(100,H-200,'player');
+                this.player.setBounce(0).setCollideWorldBounds(true).setDragX(1000); this.physics.world.setBounds(0,0,WORLD_W,H); this.cameras.main.setBounds(0,0,WORLD_W,H); this.cameras.main.startFollow(this.player,true,0.08,0.08); this.cameras.main.setDeadzone(80,80);
+                this.physics.add.collider(this.player,this.platforms);
+                this.player.coyoteTime=0;this.player.jumpBuffer=0;this.player.jumpsLeft=2;this.player.wasOnGround=false;
+                this.clouds=[];
+                for(let i=0;i<4;i++){const c=this.add.image(Math.random()*W,Math.random()*(H/3)+50,'cloud').setScale(0.5+Math.random()).setAlpha(0.75);this.clouds.push(c);this.tweens.add({targets:c,x:W+200,duration:30000+Math.random()*20000,repeat:-1,onRepeat:()=>{c.x=-200;c.y=Math.random()*(H/3)+50;}});}
+                this.sunRays=this.add.image(-100,H,'sun_rays').setAlpha(0);
+                this.sun=this.add.image(-100,H,'sun');this.moon=this.add.image(-100,H,'moon').setAlpha(0);
+                this.playerShadow=this.add.ellipse(this.player.x,H-38,30,10,0,0.3);
+                this.treeShadow=this.add.ellipse(120,H-38,40,12,0,0.3);
+                this.houseShadow=this.add.ellipse(320,H-38,120,16,0,0.3);
+                this.appleTreeShadow=this.add.ellipse(540,H-38,46,12,0,0.3);
+                const hs={fontFamily:'Rajdhani',fontSize:'26px',color:'#fff',stroke:'#000',strokeThickness:4};
+                this.healthText=this.add.text(20,20,'–ó–¥–æ—Ä–æ–≤—å–µ: 100',hs);
+                this.appleText=this.add.text(20,52,'üçé –Ø–±–ª–æ–∫–∏: 0',hs);
+                this.scoreText=this.add.text(20,84,'–û—á–∫–∏: 0',hs);
+                this.cycleText=this.add.text(W/2,20,'‚òÄÔ∏è –î–µ–Ω—å 1',{...hs,fontSize:'28px'}).setOrigin(0.5,0);
+                this.seasonText=this.add.text(W/2,52,'üå∏ –í–µ—Å–Ω–∞',{...hs,fontSize:'28px'}).setOrigin(0.5,0);
+                this.bonusText=this.add.text(W-20,60,'–ë–æ–Ω—É—Å—ã: 0/10',{...hs,fontSize:'22px'}).setOrigin(1,0);
+                this.add.text(W-120,20,'–í –ú–ï–ù–Æ',{fontFamily:'Rajdhani',fontSize:'24px',color:'#fff',backgroundColor:'#000',padding:{x:10,y:5}}).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.scene.start('MenuScene'));
+                this.apples=this.physics.add.group();
+                this.physics.add.collider(this.apples,this.platforms);
+                this.physics.add.overlap(this.player,this.apples,(p,a)=>{a.destroy();this.appleCount++;this.score+=10;sfxPick();this.refreshHud();});
+                this.time.addEvent({delay:4000,loop:true,callback:()=>{if(this.apples.countActive(true)<6&&Math.random()<0.85){const a=this.apples.create(540+(Math.random()-0.5)*60,H-150,'apple');a.setBounce(0.3).setCollideWorldBounds(true);}}});
+                this.dayCount=1;this.starVis=0;
+                this.seasons=new SeasonManager(this);
+                const arcPos=p=>({x:-100+(W+200)*p,y:H-80-Math.sin(p*Math.PI)*(H-200)});
+                this.tweens.addCounter({from:0,to:1,duration:CYCLE_DURATION,repeat:-1,onRepeat:()=>{this.seasons.onDawn();this.refreshHud();},onUpdate:tw=>{
+                    const t=tw.getValue(),isDay=t<0.5,p=isDay?t*2:(t-0.5)*2,pos=arcPos(p);
+                    const act=isDay?this.sun:this.moon,idle=isDay?this.moon:this.sun;
+                    act.setPosition(pos.x,pos.y);act.setAlpha(Math.min(1,Math.sin(p*Math.PI)*5));idle.setAlpha(0);idle.setPosition(-100,H);
+                    if(isDay){this.sunRays.setPosition(pos.x,pos.y);this.sunRays.setAlpha(Math.min(0.5,Math.sin(p*Math.PI)*2));this.sunRays.rotation+=0.003;}else this.sunRays.setAlpha(0);
+                    const light=sampleLight(t);
+                    const night=new Phaser.Display.Color(11,16,38),dusk=new Phaser.Display.Color(255,120,50),day=new Phaser.Display.Color(this.seasons.dayColor.r,this.seasons.dayColor.g,this.seasons.dayColor.b);
+                    const c=light>=0.5?Phaser.Display.Color.Interpolate.ColorWithColor(dusk,day,100,(light-0.5)*2*100):Phaser.Display.Color.Interpolate.ColorWithColor(night,dusk,100,light*2*100);
+                    this.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(Math.round(c.r),Math.round(c.g),Math.round(c.b)));
+                    this.starVis=starVisibility(t);this.starField.setAlpha(this.starVis);
+                    const lr=lerp(95,255,light),lg=lerp(105,255,light),lb=lerp(150,255,light);
+                    const lt=Phaser.Display.Color.GetColor(Math.round(lr),Math.round(lg),Math.round(lb));
+                    const gc=this.seasons.groundColor;
+                    const gt=Phaser.Display.Color.GetColor(Math.round(lr*gc.r/255),Math.round(lg*gc.g/255),Math.round(lb*gc.b/255));
+                    [this.tree,this.appleTree,this.house,this.player,...this.clouds].forEach(o=>o.setTint(lt));
+                    [...this.platforms.getChildren(),this.soil].forEach(o=>o.setTint(gt));
+                    const off=(pos.x-W/2)*0.1,shA=0.05+0.25*light;
+                    this.playerShadow.x=this.player.x+off;this.treeShadow.x=120+off;this.houseShadow.x=320+off;this.appleTreeShadow.x=540+off;
+                    [this.playerShadow,this.treeShadow,this.houseShadow,this.appleTreeShadow].forEach(s=>s.setFillStyle(0,shA));
+                    const label=isDay?'‚òÄÔ∏è –î–µ–Ω—å':'üåô –ù–æ—á—å';
+                    if(this.cycleText.text!==label)this.cycleText.setText(label);
+                }});
+                this.time.addEvent({delay:7000,loop:true,callback:()=>{if(this.starVis>0.6&&Math.random()<0.7)this.spawnMeteor();}});
+                this.cursors=this.input.keyboard.createCursorKeys();
+                this.keyA=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+                this.keyD=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+                this.keyW=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+                this.refreshHud();
+            }
+            refreshHud(){this.healthText.setText('–ó–¥–æ—Ä–æ–≤—å–µ: '+this.health);this.appleText.setText('üçé –Ø–±–ª–æ–∫–∏: '+this.appleCount);this.scoreText.setText('–û—á–∫–∏: '+this.score);}
+                    squash(sx,sy){this.player.setScale(sx,sy);this.tweens.add({targets:this.player,scaleX:1,scaleY:1,duration:150,ease:'Back.easeOut'});}
+            update(){
+                const dt=this.game.loop.delta,now=this.time.now;
+                this.seasons.update();
+                const boost=now<this.seasons.boostUntil?1.6:1;
+                const onGround=this.player.body.blocked.down;
+                if(onGround){this.player.coyoteTime=100;this.player.jumpsLeft=2;}else this.player.coyoteTime-=dt;
+                const jp=Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.cursors.space)||Phaser.Input.Keyboard.JustDown(this.keyW);
+                if(jp)this.player.jumpBuffer=120;else this.player.jumpBuffer-=dt;
+                if(this.player.jumpBuffer>0&&(this.player.coyoteTime>0||this.player.jumpsLeft>0)){
+                    if(this.player.coyoteTime>0){this.player.setVelocityY(-650);this.player.coyoteTime=0;this.player.jumpsLeft=1;sfxJump();this.spawnDust(this.player.x,this.groundY);this.squash(0.7,1.3);}
+                    else{this.player.setVelocityY(-600);this.player.jumpsLeft--;sfxJump();this.squash(0.8,1.2);}
+                    this.player.jumpBuffer=0;
+                }
+                const sp=300*boost;
+                if(this.cursors.left.isDown||this.keyA.isDown){this.player.setVelocityX(-sp);this.player.setFlipX(true);}
+                else if(this.cursors.right.isDown||this.keyD.isDown){this.player.setVelocityX(sp);this.player.setFlipX(false);}
+                else this.player.setVelocityX(0);
+                if(onGround&&!this.player.wasOnGround){sfxLand();this.spawnDust(this.player.x,this.groundY);this.squash(1.3,0.7);}
+                this.player.wasOnGround=onGround;
+                this.player.setAlpha(now<this.invulnUntil?(Math.floor(now/100)%2?0.4:0.9):1);
+            }
+            spawnDust(x,y){for(let i=0;i<6;i++){const p=this.add.image(x,y,'particle').setAlpha(0.8).setTint(0xD2B48C);this.tweens.add({targets:p,x:x+(Math.random()-0.5)*44,y:y-Math.random()*16,alpha:0,scale:0.3,duration:300+Math.random()*200,ease:'Power.easeOut',onComplete:()=>p.destroy()});}}
+            spawnMeteor(){const W=this.scale.width,H=this.scale.height,x0=W*(0.2+Math.random()*0.6),y0=30+Math.random()*H*0.25,dir=Math.random()<0.5?-1:1,dist=260+Math.random()*260,ang=Phaser.Math.DegToRad(20+Math.random()*20),dx=Math.cos(ang)*dist*dir,dy=Math.sin(ang)*dist;const m=this.add.image(x0,y0,'meteor').setOrigin(1,0.5);m.setRotation(Math.atan2(dy,dx));m.setAlpha(0.9);this.tweens.add({targets:m,x:x0+dx,y:y0+dy,alpha:0,duration:800+Math.random()*500,ease:'Cubic.easeOut',onComplete:()=>m.destroy()});}
+        }
+        new Phaser.Game({type:Phaser.AUTO,width:window.innerWidth,height:window.innerHeight,parent:'game-container',backgroundColor:'#87CEEB',scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},physics:{default:'arcade',arcade:{gravity:{y:1000},debug:false}},scene:[MenuScene,MainScene]});
+    </script>
+</body>
+</html>    
