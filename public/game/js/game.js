@@ -125,7 +125,47 @@
                     g.clear();
                     g.fillStyle(0xff0000); g.fillCircle(15, 15, 15); g.generateTexture('apple', 30, 30); g.clear();
                     g.fillStyle(0xFFFFFF, 0.9); g.fillCircle(30, 30, 30); g.fillCircle(70, 20, 40); g.fillCircle(110, 30, 30); g.generateTexture('cloud', 140, 60); g.clear();
-                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); g.generateTexture('tree', 80, 150); g.destroy();
+                    g.fillStyle(0x8B4513); g.fillRect(30, 50, 20, 100); g.fillStyle(0x228B22); g.fillCircle(40, 50, 40); g.generateTexture('tree', 80, 150); // Еда по сезонам
+                    g.fillStyle(0xFFFFFF);
+                    for (let i = 0; i < 6; i++) {
+                        const a = i * Math.PI / 3;
+                        g.fillCircle(16 + Math.cos(a) * 9, 16 + Math.sin(a) * 9, 5);
+                    }
+                    g.fillStyle(0xFFD700);
+                    g.fillCircle(16, 16, 5);
+                    g.generateTexture('food_spring', 32, 32);
+                    g.clear();
+                    g.fillStyle(0x8B4513);
+                    g.fillRoundedRect(3, 4, 26, 15, 7);
+                    g.fillStyle(0xFFF8DC);
+                    g.fillRect(12, 18, 8, 11);
+                    g.fillStyle(0xFFFFFF, 0.8);
+                    g.fillCircle(10, 10, 2);
+                    g.fillCircle(22, 8, 2);
+                    g.generateTexture('food_summer', 32, 32);
+                    g.clear();
+                    g.fillStyle(0xFF8C42);
+                    g.fillTriangle(16, 2, 2, 16, 16, 14);
+                    g.fillTriangle(16, 2, 30, 16, 16, 14);
+                    g.fillTriangle(16, 30, 2, 18, 16, 20);
+                    g.fillTriangle(16, 30, 30, 18, 16, 20);
+                    g.fillStyle(0xD2691E);
+                    g.fillRect(15, 14, 2, 16);
+                    g.generateTexture('food_autumn', 32, 32);
+                    g.clear();
+                    g.lineStyle(2, 0xFFFFFF);
+                    for (let i = 0; i < 6; i++) {
+                        const a = i * Math.PI / 3;
+                        g.beginPath();
+                        g.moveTo(16, 16);
+                        g.lineTo(16 + Math.cos(a) * 14, 16 + Math.sin(a) * 14);
+                        g.strokePath();
+                    }
+                    g.fillStyle(0xFFFFFF);
+                    g.fillCircle(16, 16, 3);
+                    g.generateTexture('food_winter', 32, 32);
+                    g.clear();
+                    g.destroy();
 
                     // Текстура солнца с мягким свечением
                     const sunG = this.make.graphics({x:0, y:0, add:false});

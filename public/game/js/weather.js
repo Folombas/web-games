@@ -10,7 +10,7 @@
   let cur=0, arr=[], W, H, nxt=performance.now()+45000;
   function rs(){ W=c.width=innerWidth; H=c.height=innerHeight; } addEventListener('resize',rs); rs();
   function sp(p){ const s=S[cur]; p.x=Math.random()*W; p.y=s.f<0?H+50:-50; p.r=4+Math.random()*6; p.col=s.c[(Math.random()*s.c.length)|0]; p.vx=(Math.random()-0.5)*s.w; p.vy=s.f*(0.5+Math.random()); p.k=s.k; }
-  function set(i){ cur=i%S.length; label.textContent=S[cur].n; arr=[]; for(let j=0;j<S[cur].q;j++){ let p={}; sp(p); p.y=Math.random()*H; arr.push(p);} }
+  function set(i){ cur=i%S.length; window.currentSeason=cur; label.textContent=S[cur].n; arr=[]; for(let j=0;j<S[cur].q;j++){ let p={}; sp(p); p.y=Math.random()*H; arr.push(p);} }
   function loop(t){ ctx.clearRect(0,0,W,H); if(t>nxt){ nxt=t+45000; set(cur+1);} for(const p of arr){ p.x+=p.vx*0.02; p.y+=p.vy*0.02; if(p.y>H+40||p.y<-60||p.x>W+40||p.x<-40) sp(p); ctx.fillStyle=p.col; ctx.globalAlpha=.85; ctx.beginPath(); if(p.k==='snow') ctx.arc(p.x,p.y,p.r*.45,0,6.28); else ctx.ellipse(p.x,p.y,p.r,p.r*.45,0.3,0,6.28); ctx.fill(); } requestAnimationFrame(loop); }
   set(0); requestAnimationFrame(loop);
 })();
