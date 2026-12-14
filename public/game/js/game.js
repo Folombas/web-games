@@ -197,6 +197,8 @@
 
                     // 4. Игрок
                     this.player = this.physics.add.sprite(100, H - 100, 'player');
+        this.player._mouthTimer = 0;
+        this.player._mouthState = false;
                     this.player.setBounce(0.1).setCollideWorldBounds(true).setDragX(1000);
                     this.physics.add.collider(this.player, this.platforms);
 
@@ -335,6 +337,15 @@
         if (this.player.y > this.scale.height + 100) {
             this.player.setPosition(100, this.scale.height - 140);
             this.player.setVelocity(0, 0);
+        }
+
+        if (this.player && this.player._mouthTimer !== undefined) {
+            this.player._mouthTimer += this.game.loop.delta;
+            if (this.player._mouthTimer > 140) {
+                this.player._mouthTimer = 0;
+                this.player._mouthState = !this.player._mouthState;
+                this.player.setTexture(this.player._mouthState ? 'player_closed' : 'player');
+            }
         }
 }
             }
