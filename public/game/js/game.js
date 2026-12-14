@@ -365,7 +365,34 @@
                     });
                 }
 
-                update() {
+        
+        createFood() {
+            if (this.foodGroup) this.foodGroup.clear(true, true);
+            const season = (typeof window.currentSeason === 'number') ? window.currentSeason : 0;
+            const names = ['food_spring', 'food_summer', 'food_autumn', 'food_winter'];
+            const tex = names[season % 4];
+            this.foodGroup = this.physics.add.group();
+            const W = this.scale.width, H = this.scale.height;
+            const positions = [
+                [W*0.2, H - 90], [W*0.45, H - 90], [W*0.7, H - 90], [W*0.9, H - 90],
+                [W/4, H - 240], [W*0.75, H - 340]
+            ];
+            positions.forEach(([x, y]) => {
+                const f = this.foodGroup.create(x, y, tex);
+                f.setScale(0.9);
+                f.body.setAllowGravity(false);
+                this.tweens.add({ targets: f, y: y - 6, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+            });
+            if (this.player) {
+                this.physics.add.overlap(this.player, this.foodGroup, (p, f) => {
+                    f.destroy();
+                    this.score = (this.score || 0) + 10;
+                    if (this.scoreText) this.scoreText.setText('Очки: ' + this.score);
+                });
+            }
+        }
+
+        update() {
                     if (this.cursors.left.isDown || this.keyA.isDown) { this.player.setVelocityX(-300); this.player.setFlipX(true); }
                     else if (this.cursors.right.isDown || this.keyD.isDown) { this.player.setVelocityX(300); this.player.setFlipX(false); }
                     else { this.player.setVelocityX(0); }
