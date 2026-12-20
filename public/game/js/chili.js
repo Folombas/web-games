@@ -27,11 +27,26 @@
     });
 
     scene.chiliCount = 0;
+    scene.chiliText = scene.add.text(W - 20, 20, '', {
+      fontSize: '32px',
+      color: '#ff0000',
+      stroke: '#000',
+      strokeThickness: 4
+    }).setOrigin(1, 0).setDepth(1000);
+
+    scene.updateChiliUI = function () {
+      const count = scene.chiliCount;
+      const maxIcons = 10;
+      const icons = '🌶️'.repeat(Math.min(count, maxIcons));
+      const extra = count > maxIcons ? ` +${count - maxIcons}` : '';
+      scene.chiliText.setText(icons + extra);
+    };
+    scene.updateChiliUI();
 
     scene.physics.add.overlap(scene.player, scene.chiliGroup, (player, chili) => {
       chili.destroy();
       scene.chiliCount++;
-      if (scene.updateChiliUI) scene.updateChiliUI();
+      scene.updateChiliUI();
     });
   }
 
