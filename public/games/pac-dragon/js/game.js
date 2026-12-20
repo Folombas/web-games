@@ -103,6 +103,7 @@
                 constructor() { super('MainScene'); }
 
                 create() {
+        if (window.initChiliScene) window.initChiliScene(this);
                     const W = this.scale.width;
                     const H = this.scale.height;
 
