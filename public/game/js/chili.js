@@ -83,3 +83,24 @@
 
   window.initChiliScene = initChili;
 })();
+
+// Автоматическая инициализация при создании сцены MainScene
+(function () {
+  const checkGame = setInterval(() => {
+    if (typeof Phaser === 'undefined' || !Phaser.GAMES || Phaser.GAMES.length === 0) return;
+    const game = Phaser.GAMES[0];
+    if (!game) return;
+    clearInterval(checkGame);
+
+    game.scene.events.on('create', (scene) => {
+      if (scene.scene.key === 'MainScene' && window.initChiliScene) {
+        window.initChiliScene(scene);
+      }
+    });
+
+    const mainScene = game.scene.getScene('MainScene');
+    if (mainScene && window.initChiliScene) {
+      window.initChiliScene(mainScene);
+    }
+  }, 100);
+})();
