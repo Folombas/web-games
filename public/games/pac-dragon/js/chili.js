@@ -23,19 +23,35 @@
       fg.destroy();
     }
 
+    // Дополнительные платформы
+    const platformData = [
+      { x: W * 0.15, y: H - 450, w: 200, h: 32 },
+      { x: W * 0.35, y: H - 350, w: 220, h: 32 },
+      { x: W * 0.60, y: H - 250, w: 240, h: 32 },
+      { x: W * 0.85, y: H - 450, w: 200, h: 32 },
+      { x: W * 0.50, y: H - 550, w: 220, h: 32 }
+    ];
+    platformData.forEach(p => {
+      scene.platforms.create(p.x, p.y, 'grass').setDisplaySize(p.w, p.h).refreshBody();
+    });
+
+    // Перчики на новых платформах и на земле
     scene.chiliGroup = scene.physics.add.staticGroup();
-    const positions = [
-      { x: W / 4, y: H - 240 },
-      { x: W * 0.75, y: H - 340 },
+    const chiliPositions = [
+      { x: W * 0.15, y: H - 490 },
+      { x: W * 0.35, y: H - 390 },
+      { x: W * 0.60, y: H - 290 },
+      { x: W * 0.85, y: H - 490 },
+      { x: W * 0.50, y: H - 590 },
       { x: W / 2, y: H - 100 }
     ];
-    positions.forEach(pos => {
+    chiliPositions.forEach(pos => {
       const chili = scene.chiliGroup.create(pos.x, pos.y, 'chili');
       chili.setScale(0.8);
     });
 
     scene.chiliCount = 0;
-    scene.chiliText = scene.add.text(W - 20, 20, '', {
+    scene.chiliText = scene.add.text(W - 20, 60, '', {
       fontSize: '32px',
       color: '#ff0000',
       stroke: '#000',
@@ -65,6 +81,7 @@
       const dir = scene.player.flipX ? -1 : 1;
       const px = scene.player.x + dir * 20;
       const py = scene.player.y;
+
       const emitter = scene.add.particles(px, py, 'flame', {
         speedX: { min: dir * 200, max: dir * 400 },
         speedY: { min: -50, max: 50 },
@@ -82,25 +99,4 @@
   }
 
   window.initChiliScene = initChili;
-})();
-
-// Автоматическая инициализация при создании сцены MainScene
-(function () {
-  const checkGame = setInterval(() => {
-    if (typeof Phaser === 'undefined' || !Phaser.GAMES || Phaser.GAMES.length === 0) return;
-    const game = Phaser.GAMES[0];
-    if (!game) return;
-    clearInterval(checkGame);
-
-    game.scene.events.on('create', (scene) => {
-      if (scene.scene.key === 'MainScene' && window.initChiliScene) {
-        window.initChiliScene(scene);
-      }
-    });
-
-    const mainScene = game.scene.getScene('MainScene');
-    if (mainScene && window.initChiliScene) {
-      window.initChiliScene(mainScene);
-    }
-  }, 100);
 })();
