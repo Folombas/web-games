@@ -103,7 +103,6 @@
                 constructor() { super('MainScene'); }
 
                 create() {
-        if (window.initChiliScene) window.initChiliScene(this);
                     const W = this.scale.width;
                     const H = this.scale.height;
 
@@ -341,7 +340,9 @@
                     this.keyD = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
                     this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
                     this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
-                }
+                
+        if (window.initChiliScene) window.initChiliScene(this);
+}
 
                 spawnMeteor() {
                     const W = this.scale.width, H = this.scale.height;
