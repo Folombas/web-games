@@ -67,7 +67,7 @@
                     const cy = this.scale.height / 2;
 
                     this.cameras.main.setBackgroundColor('#0b0f19');
-                    const title = this.add.text(cx, cy - 200, 'CHRONO-CRAFT', {
+                    const title = this.add.text(cx, cy - 200, 'PAC-DRAGON', {
                         fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
                         shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
                     }).setOrigin(0.5);
