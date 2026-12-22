@@ -61,45 +61,39 @@
             }
 
             class MenuScene extends Phaser.Scene {
-                constructor() { super('MenuScene'); }
-                create() {
-                    const cx = this.scale.width / 2;
-                    const cy = this.scale.height / 2;
+  constructor() { super('MenuScene'); }
+  create() {
+    this.cameras.main.setBackgroundColor('#0b0f19');
+    this.tab = 'play';
+    this.buildUI();
+  }
+  buildUI() {
+    this.children.removeAll(true);
+    const cx = this.scale.width / 2, cy = this.scale.height / 2;
+    this.add.text(cx, cy - 200, 'PAC-DRAGON', { fontFamily: 'Orbitron', fontSize: '72px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8 }).setOrigin(0.5);
+    const tabs = [ { id: 'play', label: 'ИГРАТЬ' }, { id: 'achievements', label: 'ДОСТИЖЕНИЯ' }, { id: 'settings', label: 'НАСТРОЙКИ' } ];
+    tabs.forEach((t, i) => {
+      const x = cx - 200 + i * 200;
+      const active = this.tab === t.id;
+      const btn = this.add.text(x, cy - 80, t.label, { fontSize: '24px', color: active ? '#D0BCFF' : '#888' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      btn.on('pointerdown', () => { this.tab = t.id; this.buildUI(); });
+    });
+    if (this.tab === 'play') {
+      const b = this.add.text(cx, cy + 40, '▶ НАЧАТЬ ИГРУ', { fontSize: '36px', color: '#fff', backgroundColor: '#4F378B', padding: { x: 20, y: 10 } }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      b.on('pointerdown', () => this.scene.start('MainScene'));
+    } else if (this.tab === 'achievements') {
+      const list = window.Achievements ? window.Achievements.list : [];
+      list.forEach((a, i) => {
+        const unlocked = window.Achievements && window.Achievements.isUnlocked(a.id);
+        this.add.text(cx - 200, cy + 20 + i * 50, `${unlocked ? '✅' : '🔒'} ${a.icon} ${a.title}`, { fontSize: '20px', color: unlocked ? '#D0BCFF' : '#666' });
+      });
+    } else {
+      this.add.text(cx, cy + 40, 'Настройки в разработке...', { fontSize: '24px', color: '#888' }).setOrigin(0.5);
+    }
+  }
+}
 
-                    this.cameras.main.setBackgroundColor('#0b0f19');
-                    const title = this.add.text(cx, cy - 200, 'PAC-DRAGON', {
-                        fontFamily: 'Orbitron', fontSize: '80px', color: '#D0BCFF', stroke: '#381E72', strokeThickness: 8,
-                        shadow: { offsetX: 0, offsetY: 10, color: '#000', blur: 20, stroke: true, fill: true }
-                    }).setOrigin(0.5);
-
-                    this.tweens.add({ targets: title, y: cy - 220, duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-
-                    this.createButton(cx, cy, 'ИГРАТЬ', () => this.scene.start('MainScene'));
-                    this.createButton(cx, cy + 80, 'НАСТРОЙКИ', () => this.showInfo('НАСТРОЙКИ (В разработке)'));
-                    this.createButton(cx, cy + 160, 'ДОСТИЖЕНИЯ', () => this.showInfo('ДОСТИЖЕНИЯ (В разработке)'));
-                }
-                createButton(x, y, text, onClick) {
-                    const bg = this.add.graphics();
-                    bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10);
-                    const btnText = this.add.text(0, 0, text, { fontFamily: 'Rajdhani', fontSize: '32px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
-                    const container = this.add.container(x, y, [bg, btnText]);
-                    container.setSize(300, 50);
-                    container.setInteractive(new Phaser.Geom.Rectangle(-150, -25, 300, 50), Phaser.Geom.Rectangle.Contains);
-                    container.on('pointerover', () => { this.tweens.add({ targets: container, scale: 1.1, duration: 200 }); bg.clear(); bg.fillStyle(0x6750A4, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                    container.on('pointerout', () => { this.tweens.add({ targets: container, scale: 1, duration: 200 }); bg.clear(); bg.fillStyle(0x4F378B, 1); bg.fillRoundedRect(-150, -25, 300, 50, 10); });
-                    container.on('pointerdown', onClick);
-                }
-                showInfo(text) {
-                    const cx = this.scale.width / 2; const cy = this.scale.height / 2;
-                    const overlay = this.add.graphics().fillStyle(0x000000, 0.9).fillRect(0, 0, this.scale.width, this.scale.height);
-                    overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, this.scale.width, this.scale.height), Phaser.Geom.Rectangle.Contains);
-                    const t = this.add.text(cx, cy - 50, text, { fontFamily: 'Rajdhani', fontSize: '40px', color: '#fff', align: 'center' }).setOrigin(0.5);
-                    const closeBtn = this.add.text(cx, cy + 100, '[ НАЗАД ]', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#D0BCFF' }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-                    closeBtn.on('pointerdown', () => { overlay.destroy(); t.destroy(); closeBtn.destroy(); });
-                }
-            }
-
-            class MainScene extends Phaser.Scene {
+class MainScene extends Phaser.Scene {
                 constructor() { super('MainScene'); }
 
                 create() {
