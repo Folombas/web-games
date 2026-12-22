@@ -230,7 +230,8 @@ class MainScene extends Phaser.Scene {
                     this.tree = this.add.image(120, H - 40, 'tree').setOrigin(0.5, 1);
 
                     // 4. Игрок
-                    this.player = this.physics.add.sprite(100, H - 100, 'player');
+                    this.appleCount = 0;
+        this.player = this.physics.add.sprite(100, H - 100, 'player');
         this.player._mouthTimer = 0;
         this.player._mouthState = false;
                     this.player.setBounce(0.1).setCollideWorldBounds(true).setDragX(1000);
