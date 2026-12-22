@@ -71,12 +71,14 @@
       chili.destroy();
       scene.chiliCount++;
       scene.updateChiliUI();
+      if (window.Achievements) { window.Achievements.unlock('first-chili'); if (scene.chiliCount >= 5) window.Achievements.unlock('chili-5'); }
     });
 
     scene.input.keyboard.on('keydown-F', () => {
       if (scene.chiliCount <= 0) return;
       scene.chiliCount--;
       scene.updateChiliUI();
+      if (window.Achievements) { window.__fireCount = (window.__fireCount || 0) + 1; if (window.__fireCount >= 3) window.Achievements.unlock('fire-3'); }
 
       const dir = scene.player.flipX ? -1 : 1;
       const px = scene.player.x + dir * 20;
