@@ -337,6 +337,7 @@ class MainScene extends Phaser.Scene {
                     this.keyS = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
                 
         if (window.initChiliScene) window.initChiliScene(this);
+        if (window.__onMainSceneReady) window.__onMainSceneReady(this);
 }
 
                 spawnMeteor() {
