@@ -45,16 +45,31 @@
       g.generateTexture('flower_hd', 18, 28); g.destroy();
     }
 
-    // Декор на сцене
-    [60, 380, 820, 1180].forEach(function (x, i) {
-      scene.add.image(x, H - 40, 'tree_hd').setOrigin(0.5, 1).setDepth(3).setScale(0.9 + (i % 3) * 0.08);
+    // Декор на сцене. Для кустов, цветов и травы используем CC0-ассеты Kenney,
+    // если они загрузились; иначе остаются процедурные текстуры.
+    const bushTex = scene.textures.exists('ext_bush_1') ? 'ext_bush_1' : 'bush_hd';
+    const flowerTexes = ['ext_flower_blue', 'ext_flower_red', 'ext_flower_purple'].filter(function (k) {
+      return scene.textures.exists(k);
     });
-    [180, 560, 980, 1340].forEach(function (x) {
-      scene.add.image(x, H - 38, 'bush_hd').setOrigin(0.5, 1).setDepth(2).setScale(0.9);
+    if (!flowerTexes.length) flowerTexes.push('flower_hd');
+    const bushScale = bushTex === 'ext_bush_1' ? 0.62 : 0.9;
+
+    [180, 560, 980, 1340].forEach(function (x, i) {
+      const tex = (i % 2 === 0 && scene.textures.exists('ext_bush_2')) ? 'ext_bush_2' : bushTex;
+      scene.add.image(x, H - 38, tex).setOrigin(0.5, 1).setDepth(2).setScale(bushScale);
     });
     for (let i = 0; i < 28; i++) {
       const fx = 40 + Math.random() * (W - 80);
-      scene.add.image(fx, H - 42, 'flower_hd').setDepth(2).setScale(0.7 + Math.random() * 0.5);
+      const tex = flowerTexes[Math.floor(Math.random() * flowerTexes.length)];
+      const sc = tex === 'flower_hd' ? (0.7 + Math.random() * 0.5) : (0.38 + Math.random() * 0.28);
+      scene.add.image(fx, H - 42, tex).setDepth(2).setScale(sc);
+    }
+    if (scene.textures.exists('ext_grass_tuft')) {
+      for (let i = 0; i < 18; i++) {
+        const gx = 30 + Math.random() * (W - 60);
+        scene.add.image(gx, H - 40, 'ext_grass_tuft')
+          .setOrigin(0.5, 1).setDepth(2).setScale(0.55 + Math.random() * 0.3);
+      }
     }
     for (let i = 0; i < 3; i++) {
       const cx = Math.random() * W;

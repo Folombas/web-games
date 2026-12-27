@@ -2,6 +2,28 @@
 
 Все спрайты в Pac-Dragon (кроме UI-кнопок) **генерируются процедурно** через Phaser `Graphics`, чтобы не зависеть от внешних CDN и лицензий.
 
+## Внешние спрайты в `assets/ext/`
+
+Все файлы ниже — **CC0 (Public Domain)**, скачаны с OpenGameArt (зеркала Kenney и др.) и используются как основной декор; при ошибке загрузки каждый модуль рисует процедурный fallback.
+
+| Файл | Что это | Источник | Лицензия |
+|------|---------|----------|----------|
+| `tree_green_1.png`, `tree_green_2.png` | лиственные деревья (зелёные) | [Kenney Foliage Pack](https://kenney.nl/assets/foliage-pack) через [OpenGameArt](https://opengameart.org/content/foliage-pack-100x) (`kenney_foliagePack.zip`, `foliagePack_007/010.png`) | CC0 1.0 |
+| `tree_orange_1.png`, `tree_orange_2.png` | осенние деревья | Kenney Foliage Pack (`foliagePack_013/015.png`) | CC0 1.0 |
+| `tree_bare_1.png`, `tree_bare_2.png` | голые ветви (зима) | Kenney Foliage Pack (`foliagePack_022/033.png`) | CC0 1.0 |
+| `tree_pine_snow_1.png`, `tree_pine_snow_2.png` | заснеженные ели | Kenney Foliage Pack (`foliagePack_027/030.png`) | CC0 1.0 |
+| `bush_1.png`, `bush_2.png` | кусты | Kenney Foliage Pack (`foliagePack_050/051.png`) | CC0 1.0 |
+| `flower_blue.png`, `flower_red.png`, `flower_purple.png` | цветы | Kenney Foliage Pack (`foliagePack_001/062/003.png`) | CC0 1.0 |
+| `grass_tuft.png` | пучок травы | Kenney Foliage Pack (`foliagePack_019.png`) | CC0 1.0 |
+| `platform_grass.png`, `platform_snow.png` | травяная и снежная платформы (композит из `grassLeft/Mid/Mid/Right` и `snowLeft/Mid/Mid/Right`) | [Kenney Platformer Art Deluxe](https://kenney.nl/assets/platformer-art-deluxe) через [OpenGameArt](https://opengameart.org/content/platformer-art-deluxe) (`platformerGraphicsDeluxe_Updated.zip`) | CC0 1.0 |
+| `snowman.png` | снеговик с морковкой | [Winter Platformer Game Tileset](https://opengameart.org/content/winter-platformer-game-tileset) (`WinterTileset.zip`, `png/Object/SnowMan.png`) | CC0 1.0 |
+| `snowflake.png` | снежинка для частиц | [Snow Flake](https://opengameart.org/content/snow-flake) (`snowflake.png`) | CC0 1.0 |
+| `apple_ext.png` | яблоко | Phaser 3 Examples (`public/assets/sprites/apple.png`, jsDelivr CDN) | свободный пример Phaser |
+| `santa_frame0..3.png` | 4 кадра упряжки оленей с санями Санты (вырезаны из `Sprite_Sheet.png`, 48×20) | [Holiday Expansion Set](https://opengameart.org/content/holiday-expansion-set), автор [ansimuz](https://opengameart.org/users/ansimuz) | CC0 1.0 |
+| `santa_sheet.png` | исходный лист `Sprite_Sheet.png` | Holiday Expansion Set | CC0 1.0 |
+
+Процедурные fallback-текстуры (создаются в `decor.js`, `trees.js`, `platforms-moving.js`, `snowman.js`, `santa.js` и т.д.): `tree_spring/summer/autumn/winter`, `grass_platform`, `snowman`, `santa_sleigh`, частицы снега/листьев/лепестков.
+
 ## Бесплатные ассеты (CC0 / CC-BY)
 
 - **Kenney.nl** — https://kenney.nl/assets — 2D- и 3D-ассеты, CC0 (Public Domain).
