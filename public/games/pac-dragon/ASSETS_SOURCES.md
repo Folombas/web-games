@@ -22,7 +22,11 @@
 | `santa_frame0..3.png` | 4 кадра упряжки оленей с санями Санты (вырезаны из `Sprite_Sheet.png`, 48×20) | [Holiday Expansion Set](https://opengameart.org/content/holiday-expansion-set), автор [ansimuz](https://opengameart.org/users/ansimuz) | CC0 1.0 |
 | `santa_sheet.png` | исходный лист `Sprite_Sheet.png` | Holiday Expansion Set | CC0 1.0 |
 
-Процедурные fallback-текстуры (создаются в `decor.js`, `trees.js`, `platforms-moving.js`, `snowman.js`, `santa.js` и т.д.): `tree_spring/summer/autumn/winter`, `grass_platform`, `snowman`, `santa_sleigh`, частицы снега/листьев/лепестков.
+Процедурные fallback-текстуры (создаются в `decor.js`, `trees.js`, `apples.js`, `platforms-moving.js`, `snowman.js`, `santa.js`, `seasons-visual.js`, `daynight.js`, `hud.js`): `tree_spring/summer/autumn/winter`, `tree_blossom`, `tree_snowcap`, `apple_ready`, `grass_platform`, `snowman_fallback`, `snowman_broom`, `santa_fallback_0..3`, `santa_spark`, `snowcap`, `snowdrift`, `maple_leaf`, `petal`, `pollen`, `sun_glint`, `snow_streak`, `sun_halo`, `moon_halo`, `horizon_glow`, `hud_panel`.
+
+## Phaser 3.80.1
+- Основной источник — CDN: `https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js` (MIT).
+- Локальный fallback: `vendor/phaser.min.js` — та же сборка 3.80.1, подключается только если CDN недоступен (офлайн-режим).
 
 ## Бесплатные ассеты (CC0 / CC-BY)
 
