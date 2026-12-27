@@ -276,22 +276,30 @@ class MainScene extends Phaser.Scene {
                         onRepeat: () => { this.dayCount++; },
                         onUpdate: (tween) => {
                             const t = tween.getValue();
+                            this.cycleT = t;
                             const isDay = t < 0.5;
+                            this.isDayPhase = isDay;
                             const p = isDay ? t * 2 : (t - 0.5) * 2; // фаза светила 0..1
                             const pos = arcPos(p);
                             const active = isDay ? this.sun : this.moon;
                             const idle = isDay ? this.moon : this.sun;
                             active.setPosition(pos.x, pos.y);
                             active.setAlpha(Math.min(1, Math.sin(p * Math.PI) * 5)); // мягкое появление у горизонта
+                            this.sunPos = isDay ? pos : null;
+                            this.moonPos = isDay ? null : pos;
+                            this.moonAlpha = isDay ? 0 : active.alpha;
+                            this.sunAlpha = isDay ? active.alpha : 0;
                             idle.setAlpha(0);
                             idle.setPosition(-100, H);
 
                             // Цвет неба по ключевым кадрам (рассвет -> день -> закат -> ночь -> рассвет)
                             const sky = sampleSky(t);
+                            this.skyColor = sky;
                             this.cameras.main.setBackgroundColor(Phaser.Display.Color.GetColor(sky.r, sky.g, sky.b));
 
                             // Освещённость и видимость звёзд
                             const light = sampleLight(t);
+                            this.lightLevel = light;
                             this.starVis = starVisibility(t);
                             this.starField.setAlpha(this.starVis);
 
