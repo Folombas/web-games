@@ -292,19 +292,26 @@
     const initial = (typeof window.currentSeason === 'number') ? window.currentSeason : 0;
     applySeason(initial, false);
 
-    window.addEventListener('pd-season-change', function (e) {
+    function onSeasonChange(e) {
       const s = (e && typeof e.detail === 'number') ? e.detail : ((typeof window.currentSeason === 'number') ? window.currentSeason : 0);
       applySeason(s, true);
-    });
+    }
+    window.addEventListener('pd-season-change', onSeasonChange);
 
     // Резервная проверка на случай, если событие не дошло
-    scene.time.addEvent({
+    const seasonPoll = scene.time.addEvent({
       delay: 500,
       loop: true,
       callback: function () {
         const s = (typeof window.currentSeason === 'number') ? window.currentSeason : 0;
         if (s !== scene.__treeSeason) applySeason(s, true);
       }
+    });
+
+    scene.events.once('shutdown', function () {
+      window.removeEventListener('pd-season-change', onSeasonChange);
+      if (seasonPoll) seasonPoll.remove();
+      scene.__treesHooked = false;
     });
 
     scene.applyTreeSeason = applySeason;
