@@ -231,6 +231,8 @@ class MainScene extends Phaser.Scene {
 
                     // 4. Игрок
                     this.appleCount = 0;
+                    this.health = 100;
+                    this.score = 0;
         this.player = this.physics.add.sprite(100, H - 100, 'player');
         this.player._mouthTimer = 0;
         this.player._mouthState = false;
@@ -333,7 +335,7 @@ class MainScene extends Phaser.Scene {
                     });
 
                     // 8. Интерфейс
-                    this.add.text(20, 20, 'Здоровье: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
+                    this.uiText = this.add.text(20, 20, 'Здоровье: 100', { fontFamily: 'Rajdhani', fontSize: '32px', color: '#fff', stroke: '#000', strokeThickness: 4 });
                     this.add.text(W - 120, 20, 'В МЕНЮ', { fontFamily: 'Rajdhani', fontSize: '24px', color: '#fff', backgroundColor: '#000', padding: { x: 10, y: 5 } })
                         .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('MenuScene'));
 
